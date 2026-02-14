@@ -40,3 +40,27 @@ export interface ClosePeriodResponse {
   cashInBox: number;
   ownerTakesFromCash: number;
 }
+
+export interface ClosedPeriod {
+  id: string;
+  createdAt: string;
+  closedAt: string;
+  totalIncome: number;
+  totalAdvance: number;
+  totalLocalExpense: number;
+  totalPocketLoan: number;
+  workerShare: number;
+  ownerShare: number;
+  netPayment: number;
+  cashInBox: number;
+  ownerTakesFromCash: number;
+}
+
+export interface MovementStats {
+  totalIncome: number;
+  totalAdvances: number;
+  totalExpenses: number;
+  totalLoans: number;
+  netBalance: number;
+  movementCount: number;
+}

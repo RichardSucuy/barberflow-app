@@ -95,7 +95,7 @@ export default function MovementsPage() {
       await api.post('/movements', {
         type,
         amount: parseFloat(amount),
-        effectiveDate: new Date(effectiveDate).toISOString(),
+        effectiveDate: effectiveDate,
         description: description || undefined,
       });
 
