@@ -13,7 +13,7 @@ export interface Movement {
   userId: string;
   periodId: string;
   type: 'INCOME' | 'ADVANCE' | 'LOCAL_EXPENSE' | 'POCKET_LOAN';
-  amount: string;
+  amount: number;
   effectiveDate: string;
   description?: string;
   createdAt: string;
