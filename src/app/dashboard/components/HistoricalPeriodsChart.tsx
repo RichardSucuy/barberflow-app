@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ClosedPeriod } from '@/types';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { formatCurrency } from '@/lib/utils';
 
 interface HistoricalPeriodsChartProps {
   periods: ClosedPeriod[] | any; 
@@ -93,26 +94,30 @@ export function HistoricalPeriodsChart({ periods, loading }: HistoricalPeriodsCh
             <div className="h-[250px] sm:h-[300px] w-full">
               {isClient && (
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData}>
+                <BarChart data={chartData}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fontSize: 12, fill: '#64748b'}} />
-                    <YAxis axisLine={false} tickLine={false} tick={{fontSize: 12, fill: '#64748b'}} />
+                    {/* Eje X: Solo texto de fechas, SIN formatCurrency */}
+                    <XAxis 
+                    dataKey="name" 
+                    tick={{fontSize: 12, fill: '#64748b'}} 
+                    axisLine={false}
+                    tickLine={false}
+                    />
+                    {/* Eje Y: Valores de dinero COMPACTOS */}
+                    <YAxis 
+                    tickFormatter={(val) => formatCurrency(val, true)} 
+                    tick={{fontSize: 12, fill: '#64748b'}} 
+                    axisLine={false}
+                    tickLine={false}
+                    />
                     <Tooltip 
-                    contentStyle={{ 
-                        borderRadius: '8px', 
-                        border: 'none', 
-                        boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' 
-                    }}
-                    // Cambiamos el tipo a 'any' o 'number' y validamos la existencia
-                    formatter={(value: any) => {
-                        const numValue = Number(value);
-                        return !isNaN(numValue) ? `$${numValue.toFixed(2)}` : '$0.00';
-                    }}
+                    formatter={(value: any) => formatCurrency(Number(value || 0))} 
+                    contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                     />
                     <Legend iconType="circle" />
                     <Bar dataKey="Trabajador" fill="#3b82f6" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="Dueño" fill="#8b5cf6" radius={[4, 4, 0, 0]} />
-                  </BarChart>
+                </BarChart>
                 </ResponsiveContainer>
               )}
             </div>
