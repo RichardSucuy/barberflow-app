@@ -17,6 +17,7 @@ export default function DashboardPage() {
   const { user, logout, loading: authLoading } = useAuth();
   const [period, setPeriod] = useState<Period | null>(null);
   const [movements, setMovements] = useState<Movement[]>([]);
+  const [allMovements, setAllMovements] = useState<Movement[]>([]); // ✅ Historial completo
   const [closedPeriods, setClosedPeriods] = useState<ClosedPeriod[]>([]);
   const [stats, setStats] = useState<MovementStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -62,10 +63,22 @@ export default function DashboardPage() {
         setPeriod(currentPeriod);
 
         // Fetch movimientos del usuario
-        const movementsData = await api.get('/movements');
+        // const movementsData = await api.get('/movements');
+        // setMovements(movementsData);
+        // setStats(calculateStats(movementsData));
+
+
+        // ✅ CAMBIO: Fetch movimientos solo del periodo actual
+        const movementsData = await api.get('/movements/current-period');
         setMovements(movementsData);
         setStats(calculateStats(movementsData));
 
+
+        // ✅ Fetch TODOS los movimientos (para historial de últimos movimientos)
+        const allMovementsData = await api.get('/movements');
+        setAllMovements(allMovementsData);
+        
+        
         // Fetch periodos cerrados
         const closedPeriodsData = await api.get('/periods/closed?limit=10');
         setClosedPeriods(closedPeriodsData);
@@ -116,16 +129,22 @@ export default function DashboardPage() {
         <PeriodStatusCard period={period} />
         
         <QuickActionsGrid period={period} />
-        
+
+        {/* ✅ Stats del periodo actual */}
         <CurrentPeriodStats stats={stats} loading={false} />
         
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
           <div className="lg:col-span-2">
-            <HistoricalPeriodsChart periods={closedPeriods} loading={false} />
+            {/* ✅ Historial de periodos cerrados */}
+              <HistoricalPeriodsChart 
+                periods={closedPeriods || []} // 👈 El '|| []' asegura que siempre reciba un array
+                loading={loading} 
+              />
           </div>
           
           <div className="lg:col-span-1">
-            <MovementsSummary movements={movements} loading={false} />
+            {/* ✅ Últimos movimientos de TODOS los periodos */}
+            <MovementsSummary movements={allMovements} loading={false} />
           </div>
         </div>
 

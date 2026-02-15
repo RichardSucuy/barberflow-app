@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 interface DashboardHeaderProps {
   userName?: string;
@@ -9,27 +10,64 @@ interface DashboardHeaderProps {
 }
 
 export function DashboardHeader({ userName, userEmail, onLogout }: DashboardHeaderProps) {
+  const pathname = usePathname();
+
+  // Lógica: Si hay nombre, lo limpia y toma las primeras 2 palabras.
+  // Ejemplo: "Richard Antonio Sucuy" -> "Richard Antonio"
+  const formattedName = userName 
+    ? userName.trim().split(/\s+/).slice(0, 2).join(' ') 
+    : 'Usuario'; 
+
   return (
     <header className="bg-white border-b border-slate-200 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           
-          {/* Logo */}
-          <Link href="/dashboard" className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-black text-slate-800">
-              Barber<span className="text-blue-600">Flow</span>
-            </h1>
-          </Link>
+          {/* Logo y navegación */}
+          <div className="flex items-center gap-6">
+            <Link href="/dashboard" className="flex items-center gap-2">
+              <h1 className="text-xl sm:text-2xl font-black text-slate-800">
+                Barber<span className="text-blue-600">Flow</span>
+              </h1>
+            </Link>
+
+            {/* Links de navegación */}
+            <nav className="hidden md:flex items-center gap-1">
+              <Link
+                href="/dashboard"
+                className={`
+                  px-3 py-2 text-sm font-medium rounded-lg transition-colors
+                  ${pathname === '/dashboard'
+                    ? 'bg-blue-50 text-blue-700'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  }
+                `}
+              >
+                Dashboard
+              </Link>
+              <Link
+                href="/periods"
+                className={`
+                  px-3 py-2 text-sm font-medium rounded-lg transition-colors
+                  ${pathname === '/periods'
+                    ? 'bg-blue-50 text-blue-700'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  }
+                `}
+              >
+                Historial
+              </Link>
+            </nav>
+          </div>
 
           {/* User menu */}
           <div className="flex items-center gap-2 sm:gap-4">
-            {/* Info de usuario - Oculto en móvil */}
             <div className="text-right hidden md:block">
-              <p className="text-sm font-medium text-slate-700">{userName}</p>
+              {/* ✅ Aquí aparece el nombre formateado */}
+              <p className="text-sm font-medium text-slate-700">{formattedName}</p>
               <p className="text-xs text-slate-500">{userEmail}</p>
             </div>
             
-            {/* Botón logout */}
             <button
               onClick={onLogout}
               className="
