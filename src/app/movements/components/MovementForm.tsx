@@ -10,7 +10,9 @@ export function MovementForm({ onMovementCreated }: { onMovementCreated: () => v
   const [formData, setFormData] = useState({
     type: 'INCOME' as MovementType,
     amount: '',
-    effectiveDate: new Date().toISOString().split('T')[0],
+    effectiveDate: new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Guayaquil',
+    }).format(new Date()),
     description: ''
   });
 
