@@ -1,3 +1,4 @@
+```txt
 src/
 ├── app/
 │   ├── auth/
@@ -23,7 +24,7 @@ src/
 │   └── auth.ts                     # Manejo de JWT
 └── types/
     └── index.ts                    # Tipos TypeScript
-
+```
 
 📋 Descripción de rutas
 RutaComponenteDescripción/app/page.tsxLanding page - Primera vista con animación 3D y CTA/auth/loginauth/login/page.tsxLogin de usuarios/auth/registerauth/register/page.tsxRegistro de nuevos usuarios/dashboarddashboard/page.tsxPanel de control principal/movementsmovements/page.tsxGestión de movimientos diarios/close-periodclose-period/page.tsxCierre de períodos contables
