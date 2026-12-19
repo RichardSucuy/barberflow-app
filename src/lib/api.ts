@@ -31,16 +31,22 @@ async function extractErrorMessage(response: Response): Promise<string> {
   return `Error HTTP (${response.status})`;
 }
 
-async function apiClient(endpoint: string, options: RequestInit = {}) {
+async function apiClient<T = unknown>(
+  endpoint: string,
+  options: RequestInit = {},
+  isFormData = false,
+): Promise<T> {
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+
+  const headers: HeadersInit = {
+    ...(!isFormData ? { 'Content-Type': 'application/json' } : {}),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...options.headers,
+  };
 
   const response = await fetch(`${API_URL}${endpoint}`, {
     ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` }),
-      ...options.headers,
-    },
+    headers,
   });
 
   if (!response.ok) {
@@ -49,28 +55,34 @@ async function apiClient(endpoint: string, options: RequestInit = {}) {
   }
 
   if (response.status === 204) {
-    return null;
+    return null as T;
   }
 
   const text = await response.text();
   if (!text) {
-    return null;
+    return null as T;
   }
 
-  return JSON.parse(text);
+  return JSON.parse(text) as T;
 }
 
 export const api = {
-  get: (url: string) => apiClient(url, { method: 'GET' }),
-  post: (url: string, data?: unknown) =>
-    apiClient(url, {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  get: <T = any>(url: string) => apiClient<T>(url, { method: 'GET' }),
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  post: <T = any>(url: string, data?: unknown) =>
+    apiClient<T>(url, {
       method: 'POST',
       body: data !== undefined ? JSON.stringify(data) : undefined,
     }),
-  patch: (url: string, data?: unknown) =>
-    apiClient(url, {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  patch: <T = any>(url: string, data?: unknown) =>
+    apiClient<T>(url, {
       method: 'PATCH',
       body: data !== undefined ? JSON.stringify(data) : undefined,
     }),
-  delete: (url: string) => apiClient(url, { method: 'DELETE' }),
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  delete: <T = any>(url: string) => apiClient<T>(url, { method: 'DELETE' }),
+  postFormData: <T = unknown>(url: string, formData: FormData) =>
+    apiClient<T>(url, { method: 'POST', body: formData }, true),
 };

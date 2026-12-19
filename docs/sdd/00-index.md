@@ -25,6 +25,7 @@
 ## 3. Documentos SDD Activos
 - [api-client-and-auth.md](api-client-and-auth.md): cliente HTTP (`src/lib/api.ts`), manejo de `ApiError`, `AuthContext`, JWT en `localStorage` y Google OAuth.
 - [movements.md](movements.md): flujo operativo de `/movements` (`POST`, `PATCH`, `DELETE` con confirmación inline y `EditMovementModal`).
+- [assistant.md](assistant.md): interfaz del Agente Conversacional v1 (`AssistantWidget`, dictado por voz `useVoiceDictation`, tarjeta editable `ProposalCard`, confirmación en 2 pasos y evento `barberflow:movements-updated`).
 
 ## 4. Convención de Ramas y Commits
 - **Ramas**: `feat/<alcance>`, `fix/<alcance>`, `chore/<alcance>` (ej. `chore/frontend-sdd-and-lint`, `feat/assistant-ui`).

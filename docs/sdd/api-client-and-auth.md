@@ -12,6 +12,7 @@
   - `api.post(url, data?)`
   - `api.patch(url, data?)`
   - `api.delete(url)`
+  - `api.postFormData<T>(url, formData)` *(inyecta `Authorization: Bearer ${token}` sin forzar `Content-Type` para que el navegador genere el boundary `multipart/form-data`)*
 - **Headers**: envía `Content-Type: application/json` e inyecta automáticamente `Authorization: Bearer ${token}` leyendo `localStorage.getItem('token')` en cliente.
 - **Manejo de errores (`ApiError`)**:
   - Cuando `!response.ok`, extrae el mensaje real del backend NestJS (`body.message` como `string` o `string[]` unido por `". "`, o texto plano, con fallback `"Error HTTP (<status>)"`) y lanza `new ApiError(message, response.status)`.
