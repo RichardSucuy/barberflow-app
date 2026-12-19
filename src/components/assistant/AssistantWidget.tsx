@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { MAX_RECORDING_SECONDS } from './hooks/useVoiceDictation';
 import { useAssistant } from './hooks/useAssistant';
@@ -48,6 +49,7 @@ function dismissVoiceTipPermanently(): void {
 
 export function AssistantWidget() {
   const { user, loading: authLoading } = useAuth();
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   const [inputText, setInputText] = useState('');
@@ -93,7 +95,9 @@ export function AssistantWidget() {
     }
   }, [isOpen, messages, activeProposal, isAnalyzing, error]);
 
-  if (authLoading || !user) {
+  const isPublicRoute = pathname === '/' || pathname.startsWith('/auth');
+
+  if (authLoading || !user || isPublicRoute) {
     return null;
   }
 

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { BrandMark } from '@/components/BrandMark';
 
 interface DashboardHeaderProps {
   userName?: string;
@@ -33,10 +34,8 @@ export function DashboardHeader({
         <div className="flex justify-between items-center h-14 sm:h-16 gap-3">
           {/* Logo y navegación desktop */}
           <div className="flex items-center gap-6 min-w-0">
-            <Link href="/dashboard" className="flex items-center gap-1.5 shrink-0">
-              <span className="text-lg sm:text-xl font-black tracking-tight text-slate-900">
-                Barber<span className="text-amber-600">Flow</span>
-              </span>
+            <Link href="/dashboard" className="flex items-center shrink-0">
+              <BrandMark size="md" />
             </Link>
 
             <nav className="hidden md:flex items-center gap-1">

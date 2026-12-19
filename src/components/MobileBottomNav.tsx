@@ -64,6 +64,10 @@ export function MobileBottomNav() {
     return null;
   }
 
+  if (pathname === '/' || pathname.startsWith('/auth')) {
+    return null;
+  }
+
   const isPrivateRoute = PRIVATE_PREFIXES.some((prefix) =>
     pathname.startsWith(prefix),
   );

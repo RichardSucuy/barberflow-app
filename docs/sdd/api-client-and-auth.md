@@ -27,6 +27,10 @@
 - `login(token)`: guarda el JWT en `localStorage` y carga el perfil desde `GET /auth/me`.
 - `logout()`: elimina el token y limpia `user` a `null`.
 
-## 4. Flujos de Autenticación
-- **Local**: `POST /auth/login` y `POST /auth/register` + login automático.
+## 4. Flujos de Autenticación y Transiciones
+- **Local**: `POST /auth/login` y `POST /auth/register` + login automático con validación inline en español y paleta clara carbón/ámbar (`BrandMark` compartido con `DashboardHeader`).
 - **Google OAuth**: `GoogleOAuthProvider` en `src/app/layout.tsx` (usa `NEXT_PUBLIC_GOOGLE_CLIENT_ID`). `GoogleLogin` en `/auth/login` y `/auth/register` recibe `CredentialResponse` y envía `{ idToken: credentialResponse.credential }` a `POST /auth/google`.
+- **Cero congelamientos ni pantallas en blanco**:
+  - Tanto el submit manual como `handleGoogleSuccess` activan inmediatamente un estado visual de carga (`"Iniciando sesión..."` / `"Creando tu cuenta..."` / `"Verificando tu cuenta de Google..."`).
+  - Al tener éxito, la transición (`"Entrando a BarberFlow..."`) permanece activa mientras se ejecuta `router.replace('/dashboard')` (nunca se apaga en `finally` antes de redirigir; solo se limpia en `catch` ante error). Si un usuario ya autenticado visita `/auth/*`, redirige directamente mostrando el mismo estado de transición.
+- **Bloqueo de widgets en rutas públicas**: `AssistantWidget` y `MobileBottomNav` comprueban `usePathname()` y nunca se renderizan en `/` ni en `/auth/*`, incluso cuando `user !== null` durante la redirección post-login.
