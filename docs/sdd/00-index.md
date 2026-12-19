@@ -14,7 +14,7 @@
 | `/` | Pública | `src/app/page.tsx` | Landing comercial de BarberFlow |
 | `/auth/login` | Pública | `src/app/auth/login/page.tsx` | Inicio de sesión local y Google OAuth |
 | `/auth/register` | Pública | `src/app/auth/register/page.tsx` | Registro local y Google OAuth |
-| `/dashboard` | Privada | `src/app/dashboard/page.tsx` | Resumen del periodo actual, acciones rápidas y gráfico histórico |
+| `/dashboard` | Privada | `src/app/dashboard/page.tsx` | Resumen del periodo actual, acciones rápidas, gráfica `AreaChart` con filtros píldora (`Mi pago`, `Dueño`, `Total`) y últimos 5 periodos cerrados |
 | `/movements` | Privada | `src/app/movements/page.tsx` | CRUD de movimientos del periodo `OPEN` (crear, listar, editar, soft-delete) |
 | `/close-period` | Privada | `src/app/close-period/page.tsx` | Confirmación y cierre del periodo `OPEN` con liquidación 50/50 |
 | `/periods` | Privada | `src/app/periods/page.tsx` | Historial paginado de periodos cerrados |

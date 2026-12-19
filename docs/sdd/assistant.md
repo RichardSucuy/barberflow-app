@@ -36,6 +36,7 @@ Provee una burbuja flotante ligera y *mobile-first* (320px+, objetivos táctiles
 - **Guía rápida local (0 llamadas a API, 0 cuota)**:
   - Botón discreto `¿Cómo usarlo?` / `Ocultar` en el encabezado que abre/cierra una tarjeta 100% local con 3 ejemplos concretos y la nota `"Nada se guarda hasta que pulses Confirmar."`.
 - **Posicionamiento móvil**: launcher fijado en `bottom-20 right-4 md:bottom-6 md:right-6` para no superponerse con `MobileBottomNav`.
+- **Globo silencioso de descubrimiento (única vez)**: tooltip carbón/ámbar 100% silencioso (`"Nuevo: dicta tus movimientos por voz"`) anclado sobre el launcher cuando el drawer está cerrado y el usuario está autenticado. Persistido en `localStorage` bajo `barberflow:voice-tip-dismissed` usando `useSyncExternalStore` (compatible con SSR/hidratación React 19); se descarta definitivamente al pulsar `✕` o al abrir el drawer por primera vez.
 - **Feedback ligero**: durante `transcribing`/`interpreting` muestra una burbuja CSS pura `"Analizando tu consulta..."` con auto-scroll suave.
 - **Confirmar (`POST /assistant/proposals/:id/confirm`)**: envía los movimientos editados, marca la propuesta como guardada y dispara `window.dispatchEvent(new CustomEvent('barberflow:movements-updated'))`.
 - **Cancelar (`POST /assistant/proposals/:id/cancel`)**: cancela la propuesta activa sin insertar movimientos.
