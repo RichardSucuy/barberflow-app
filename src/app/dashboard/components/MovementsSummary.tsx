@@ -15,27 +15,23 @@ export function MovementsSummary({ movements, loading }: MovementsSummaryProps) 
     const configs = {
       INCOME: {
         label: 'Ingreso',
-        bgClass: 'bg-emerald-100',
-        textClass: 'text-emerald-700',
-        borderClass: 'border-emerald-500',
+        badge: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+        amountText: 'text-emerald-700',
       },
       ADVANCE: {
         label: 'Adelanto',
-        bgClass: 'bg-orange-100',
-        textClass: 'text-orange-700',
-        borderClass: 'border-orange-500',
+        badge: 'bg-amber-50 text-amber-700 border border-amber-200',
+        amountText: 'text-amber-700',
       },
       LOCAL_EXPENSE: {
-        label: 'Gasto',
-        bgClass: 'bg-red-100',
-        textClass: 'text-red-700',
-        borderClass: 'border-red-500',
+        label: 'Gasto Local',
+        badge: 'bg-rose-50 text-rose-700 border border-rose-200',
+        amountText: 'text-rose-700',
       },
       POCKET_LOAN: {
         label: 'Préstamo',
-        bgClass: 'bg-purple-100',
-        textClass: 'text-purple-700',
-        borderClass: 'border-purple-500',
+        badge: 'bg-slate-100 text-slate-700 border border-slate-200',
+        amountText: 'text-slate-700',
       },
     };
     return configs[type as keyof typeof configs] || configs.INCOME;
@@ -110,38 +106,36 @@ export function MovementsSummary({ movements, loading }: MovementsSummaryProps) 
               <p className="text-sm text-slate-400 mt-1">Comienza agregando uno</p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {recentMovements.map((mov) => {
                 const config = getTypeConfig(mov.type);
                 return (
-                  <div 
-                    key={mov.id} 
-                    className={`
-                      border-l-4 ${config.borderClass} 
-                      bg-slate-50 rounded-r-lg p-4
-                      hover:bg-slate-100 transition-colors
-                    `}
+                  <div
+                    key={mov.id}
+                    className="bg-slate-50/70 border border-slate-200 rounded-xl p-3.5 hover:bg-slate-50 transition-colors"
                   >
                     <div className="flex justify-between items-start gap-3">
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className={`px-2 py-0.5 ${config.bgClass} ${config.textClass} rounded text-xs font-semibold`}>
-                            {config.label}
-                          </span>
-                        </div>
+                        <span
+                          className={`px-2 py-0.5 ${config.badge} rounded-md text-xs font-semibold inline-block mb-1`}
+                        >
+                          {config.label}
+                        </span>
                         {mov.description && (
-                          <p className="text-sm text-slate-700 mb-1">{mov.description}</p>
+                          <p className="text-sm text-slate-900 break-words mb-0.5">
+                            {mov.description}
+                          </p>
                         )}
-                        <p className="text-xs text-slate-500">
-                          {new Date(mov.effectiveDate).toLocaleDateString('es-ES', {
+                        <p className="text-xs text-slate-600">
+                          {new Date(mov.effectiveDate).toLocaleDateString('es-EC', {
                             day: 'numeric',
                             month: 'short',
-                            year: 'numeric'
+                            year: 'numeric',
                           })}
                         </p>
                       </div>
-                      <div className="text-right flex-shrink-0">
-                        <p className={`text-lg font-bold ${config.textClass}`}>
+                      <div className="text-right shrink-0">
+                        <p className={`text-base font-bold tabular-nums ${config.amountText}`}>
                           ${mov.amount.toFixed(2)}
                         </p>
                       </div>

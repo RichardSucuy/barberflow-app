@@ -26,7 +26,7 @@ Provee una burbuja flotante ligera y *mobile-first* (320px+, objetivos táctiles
 - Al recibir `{ text }` de `/assistant/transcribe`, invoca automáticamente `POST /assistant/interpret`.
 - Operaciones soportadas:
   - `propose_movements`: despliega `ProposalCard` (tarjeta apilada editable para 1..10 ítems: `type`, `amount` con `inputMode="decimal"` y validación inline `0 < amount <= 100000` con máx. 2 decimales, `description`, `effectiveDate` en `YYYY-MM-DD` con tope `max` = mañana en `America/Guayaquil` y validación inline si es posterior, y opción de quitar ítems).
-  - `summary`: renderiza el `message` determinista del servidor y una tarjeta compacta con `totalIncome`, `totalLocalExpense`, `cashInBox` y `netPayment`.
+  - `summary`: renderiza el `message` determinista del servidor y una tarjeta compacta de 6 cuadros (`grid-cols-2`, 320px-safe) con `totalIncome`, `totalAdvance`, `totalLocalExpense`, `totalPocketLoan`, `cashInBox` y `netPayment`.
   - `question`: muestra la pregunta/aclaración en el chat.
 - **Cuotas y degradación limpia**:
   - Al abrir `AssistantWidget`, consulta `GET /assistant/quota` una sola vez y sincroniza el contador con el objeto `quota` devuelto en `/assistant/transcribe` y `/assistant/interpret`.

@@ -1,11 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
 import { Movement, ClosedPeriod } from '@/types';
-import { PeriodDetailHeader } from './components/PeriodDetailHeader';
+import { DashboardHeader } from '../../dashboard/components/DashboardHeader';
 import { PeriodSummary } from './components/PeriodSummary';
 import { PeriodMovementsList } from './components/PeriodMovementsList';
 
@@ -28,9 +29,6 @@ export default function PeriodDetailPage() {
     const fetchPeriodData = async () => {
       try {
         setLoading(true);
-        
-        // ✅ MEJORA: Llamamos directamente al periodo por su ID
-        // Esto evita errores de paginación y es mucho más rápido.
         const foundPeriod = await api.get(`/periods/${periodId}`);
 
         if (!foundPeriod) {
@@ -40,11 +38,10 @@ export default function PeriodDetailPage() {
 
         setPeriod(foundPeriod);
 
-        // Traer movimientos del periodo específico
         const movementsData = await api.get(`/movements/period/${periodId}`);
         setMovements(movementsData);
-      } catch (error) {
-        console.error('Error al obtener datos del periodo:', error);
+      } catch (err) {
+        console.error('Error al obtener datos del periodo:', err);
         setError('Error al cargar el detalle del periodo');
       } finally {
         setLoading(false);
@@ -61,60 +58,86 @@ export default function PeriodDetailPage() {
     router.push('/auth/login');
   };
 
-  // --- LOS RENDERIZADOS (JSX) SE MANTIENEN IDÉNTICOS ---
-
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200">
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900">
         <div className="flex flex-col items-center gap-3">
-          <svg className="animate-spin h-10 w-10 text-blue-600" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+          <svg className="animate-spin h-9 w-9 text-amber-600" viewBox="0 0 24 24">
+            <circle
+              className="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              strokeWidth="4"
+              fill="none"
+            />
+            <path
+              className="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            />
           </svg>
-          <p className="text-slate-600 font-medium">Cargando detalle del periodo...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (error || !period) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-100 to-slate-200">
-        <PeriodDetailHeader 
-          userName={user?.name}
-          userEmail={user?.email}
-          onLogout={handleLogout}
-        />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="bg-white rounded-xl border border-red-200 p-12 text-center">
-            <svg className="w-16 h-16 text-red-400 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-            <h2 className="text-xl font-bold text-slate-800 mb-2">Periodo no encontrado</h2>
-            <p className="text-slate-600 mb-6">{error || 'No se pudo cargar la información del periodo'}</p>
-            <button
-              onClick={() => router.push('/dashboard')}
-              className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors"
-            >
-              Volver al Dashboard
-            </button>
-          </div>
+          <p className="text-sm text-slate-600 font-medium">
+            Cargando detalle del periodo...
+          </p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-100 to-slate-200">
-      <PeriodDetailHeader 
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <DashboardHeader
         userName={user?.name}
         userEmail={user?.email}
         onLogout={handleLogout}
       />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-20 md:pb-8">
-        <PeriodSummary period={period} />
-        <PeriodMovementsList movements={movements} />
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-20 md:py-8">
+        <div className="mb-4">
+          <Link
+            href="/periods"
+            className="min-h-[44px] inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-sm font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+          >
+            <svg
+              className="w-4 h-4 shrink-0"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 19l-7-7 7-7"
+              />
+            </svg>
+            <span>Volver al historial</span>
+          </Link>
+        </div>
+
+        {error || !period ? (
+          <div className="bg-white rounded-xl border border-rose-200 p-8 sm:p-10 text-center">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 mb-2">
+              Periodo no encontrado
+            </h2>
+            <p className="text-sm text-slate-600 mb-6">
+              {error || 'No se pudo cargar la información del periodo'}
+            </p>
+            <Link
+              href="/periods"
+              className="min-h-[44px] inline-flex items-center justify-center px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg transition-colors"
+            >
+              Ir al historial
+            </Link>
+          </div>
+        ) : (
+          <>
+            <PeriodSummary period={period} />
+            <PeriodMovementsList movements={movements} />
+          </>
+        )}
       </main>
     </div>
   );

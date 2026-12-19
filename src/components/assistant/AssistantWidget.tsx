@@ -189,28 +189,40 @@ export function AssistantWidget() {
                   </div>
 
                   {msg.summary && (
-                    <div className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 grid grid-cols-2 gap-2 text-xs">
-                      <div className="bg-white rounded-lg p-2 border border-slate-100">
-                        <p className="text-slate-500">Ingresos</p>
-                        <p className="font-bold text-emerald-700 tabular-nums">
+                    <div className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 grid grid-cols-2 gap-2 text-xs">
+                      <div className="bg-white rounded-lg p-2 border border-slate-200 min-w-0">
+                        <p className="text-[11px] text-slate-600 truncate">Ingresos</p>
+                        <p className="font-bold text-emerald-700 tabular-nums truncate">
                           ${msg.summary.totalIncome.toFixed(2)}
                         </p>
                       </div>
-                      <div className="bg-white rounded-lg p-2 border border-slate-100">
-                        <p className="text-slate-500">Gastos local</p>
-                        <p className="font-bold text-red-700 tabular-nums">
+                      <div className="bg-white rounded-lg p-2 border border-slate-200 min-w-0">
+                        <p className="text-[11px] text-slate-600 truncate">Adelantos</p>
+                        <p className="font-bold text-amber-700 tabular-nums truncate">
+                          ${msg.summary.totalAdvance.toFixed(2)}
+                        </p>
+                      </div>
+                      <div className="bg-white rounded-lg p-2 border border-slate-200 min-w-0">
+                        <p className="text-[11px] text-slate-600 truncate">Gastos local</p>
+                        <p className="font-bold text-rose-700 tabular-nums truncate">
                           ${msg.summary.totalLocalExpense.toFixed(2)}
                         </p>
                       </div>
-                      <div className="bg-white rounded-lg p-2 border border-slate-100">
-                        <p className="text-slate-500">En caja</p>
-                        <p className="font-bold text-slate-800 tabular-nums">
+                      <div className="bg-white rounded-lg p-2 border border-slate-200 min-w-0">
+                        <p className="text-[11px] text-slate-600 truncate">Préstamos</p>
+                        <p className="font-bold text-slate-700 tabular-nums truncate">
+                          ${msg.summary.totalPocketLoan.toFixed(2)}
+                        </p>
+                      </div>
+                      <div className="bg-white rounded-lg p-2 border border-slate-200 min-w-0">
+                        <p className="text-[11px] text-slate-600 truncate">En caja</p>
+                        <p className="font-bold text-slate-900 tabular-nums truncate">
                           ${msg.summary.cashInBox.toFixed(2)}
                         </p>
                       </div>
-                      <div className="bg-white rounded-lg p-2 border border-slate-100">
-                        <p className="text-slate-500">Pago neto</p>
-                        <p className="font-bold text-blue-700 tabular-nums">
+                      <div className="bg-slate-900 rounded-lg p-2 border border-slate-800 min-w-0">
+                        <p className="text-[11px] text-amber-400 truncate">Pago neto</p>
+                        <p className="font-bold text-white tabular-nums truncate">
                           ${msg.summary.netPayment.toFixed(2)}
                         </p>
                       </div>
