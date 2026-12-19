@@ -2,8 +2,20 @@
 
 import { ClosedPeriod } from '@/types';
 
+type PeriodSummaryRecord = Partial<ClosedPeriod> & {
+  total_income?: number;
+  total_advance?: number;
+  total_local_expense?: number;
+  total_pocket_loan?: number;
+  worker_share?: number;
+  owner_share?: number;
+  net_payment?: number;
+  created_at?: string;
+  closed_at?: string;
+};
+
 interface PeriodSummaryProps {
-  period: any; // Usamos any momentáneamente para diagnosticar qué nombres de campos vienen
+  period: PeriodSummaryRecord;
 }
 
 export function PeriodSummary({ period }: PeriodSummaryProps) {

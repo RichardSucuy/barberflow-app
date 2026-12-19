@@ -1,24 +1,25 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { ClosedPeriod } from '@/types';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { formatCurrency } from '@/lib/utils';
 
 interface HistoricalPeriodsChartProps {
-  periods: ClosedPeriod[] | any; 
+  periods: ClosedPeriod[] | { data?: ClosedPeriod[] } | null | undefined;
   loading?: boolean;
 }
 
+const emptySubscribe = () => () => {};
+
 export function HistoricalPeriodsChart({ periods, loading }: HistoricalPeriodsChartProps) {
   const [isExpanded, setIsExpanded] = useState(true);
-  const [isClient, setIsClient] = useState(false);
-
-  // Evitar errores de hidratación en Next.js
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
 
   // --- NORMALIZACIÓN DE DATOS (Seguridad) ---
   const safePeriods: ClosedPeriod[] = Array.isArray(periods) 
@@ -111,7 +112,9 @@ export function HistoricalPeriodsChart({ periods, loading }: HistoricalPeriodsCh
                     tickLine={false}
                     />
                     <Tooltip 
-                    formatter={(value: any) => formatCurrency(Number(value || 0))} 
+                    formatter={(value: number | string | ReadonlyArray<number | string> | undefined) =>
+                      formatCurrency(Number(Array.isArray(value) ? value[0] : (value ?? 0)))
+                    } 
                     contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                     />
                     <Legend iconType="circle" />
