@@ -24,11 +24,13 @@ export function AssistantWidget() {
     voice,
   } = useAssistant();
 
+  const isAnalyzing = status === 'transcribing' || status === 'interpreting';
+
   useEffect(() => {
     if (isOpen) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [isOpen, messages, activeProposal, error]);
+  }, [isOpen, messages, activeProposal, isAnalyzing, error]);
 
   if (authLoading || !user) {
     return null;
@@ -99,13 +101,11 @@ export function AssistantWidget() {
                 <p className="text-xs text-slate-500 truncate">
                   {status === 'recording'
                     ? 'Escuchando...'
-                    : status === 'transcribing'
-                      ? 'Transcribiendo audio...'
-                      : status === 'interpreting'
-                        ? 'Interpretando...'
-                        : status === 'confirming'
-                          ? 'Guardando cambios...'
-                          : 'Voz o texto · Confirmación en 2 pasos'}
+                    : isAnalyzing
+                      ? 'Analizando tu consulta...'
+                      : status === 'confirming'
+                        ? 'Guardando cambios...'
+                        : 'Voz o texto · Confirmación en 2 pasos'}
                 </p>
               </div>
               <button
@@ -179,6 +179,19 @@ export function AssistantWidget() {
                   )}
                 </div>
               ))}
+
+              {isAnalyzing && (
+                <div className="flex items-start" role="status" aria-live="polite">
+                  <div className="max-w-[90%] rounded-2xl rounded-bl-sm bg-slate-100 px-3.5 py-2.5 text-sm text-slate-600 inline-flex items-center gap-2">
+                    <span className="inline-flex items-center gap-1" aria-hidden="true">
+                      <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse [animation-delay:150ms]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse [animation-delay:300ms]" />
+                    </span>
+                    <span>Analizando tu consulta...</span>
+                  </div>
+                </div>
+              )}
 
               {activeProposal && (
                 <ProposalCard
