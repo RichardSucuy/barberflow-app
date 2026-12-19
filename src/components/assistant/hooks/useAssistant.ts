@@ -1,10 +1,12 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { api, ApiError } from '@/lib/api';
 import {
   ActiveProposal,
   AssistantChatMessage,
+  AssistantQuotaStatus,
+  AssistantQuotaSummary,
   AssistantStatus,
   CancelProposalResponse,
   ConfirmedMovementInput,
@@ -48,9 +50,28 @@ export function useAssistant() {
     },
   ]);
   const [activeProposal, setActiveProposal] = useState<ActiveProposal | null>(null);
+  const [quota, setQuota] = useState<AssistantQuotaSummary | null>(null);
   const [isInterpreting, setIsInterpreting] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const hasLoadedQuotaRef = useRef(false);
+
+  const loadQuotaOnce = useCallback(async () => {
+    if (hasLoadedQuotaRef.current) return;
+    hasLoadedQuotaRef.current = true;
+    try {
+      const res = await api.get<AssistantQuotaStatus>('/assistant/quota');
+      setQuota({
+        audioRemaining: res.audioRemaining,
+        audioLimit: res.audioLimit,
+        textRemaining: res.textRemaining,
+        textLimit: res.textLimit,
+      });
+    } catch {
+      // Permitir reintento si falló temporalmente
+      hasLoadedQuotaRef.current = false;
+    }
+  }, []);
 
   const appendMessage = useCallback(
     (msg: Omit<AssistantChatMessage, 'id'>) => {
@@ -72,6 +93,10 @@ export function useAssistant() {
         const res = await api.post<InterpretResponse>('/assistant/interpret', {
           text,
         });
+
+        if (res.quota) {
+          setQuota(res.quota);
+        }
 
         if (res.operation === 'propose_movements') {
           setActiveProposal({
@@ -111,7 +136,10 @@ export function useAssistant() {
   );
 
   const voice = useVoiceDictation({
-    onTranscribed: async (text: string) => {
+    onTranscribed: async (text: string, updatedQuota?: AssistantQuotaSummary) => {
+      if (updatedQuota) {
+        setQuota(updatedQuota);
+      }
       await sendText(text);
     },
     onError: (msg: string) => {
@@ -194,6 +222,8 @@ export function useAssistant() {
   return {
     messages,
     activeProposal,
+    quota,
+    loadQuotaOnce,
     status,
     error,
     clearError: () => setError(null),

@@ -12,6 +12,13 @@ const MAX_MOVEMENT_AMOUNT = 100000;
 const AMOUNT_REGEX = /^\d+(\.\d{1,2})?$/;
 const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
+function getTomorrowBusinessDateIso(): string {
+  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Guayaquil',
+  }).format(tomorrow);
+}
+
 interface ProposalCardProps {
   proposal: ActiveProposal;
   disabled: boolean;
@@ -48,6 +55,7 @@ export function ProposalCard({
 }: ProposalCardProps) {
   const [items, setItems] = useState<EditableMovementItem[]>(proposal.movements);
   const [itemErrors, setItemErrors] = useState<Record<string, string>>({});
+  const maxDateIso = getTomorrowBusinessDateIso();
 
   const updateItem = (
     key: string,
@@ -88,6 +96,10 @@ export function ProposalCard({
       }
       if (!DATE_ONLY_REGEX.test(item.effectiveDate)) {
         errors[item.key] = 'Selecciona una fecha válida (YYYY-MM-DD).';
+        continue;
+      }
+      if (item.effectiveDate > maxDateIso) {
+        errors[item.key] = 'La fecha no puede ser posterior a mañana.';
         continue;
       }
 
@@ -194,6 +206,7 @@ export function ProposalCard({
                     </label>
                     <input
                       type="date"
+                      max={maxDateIso}
                       value={item.effectiveDate}
                       onChange={(e) =>
                         updateItem(item.key, { effectiveDate: e.target.value })

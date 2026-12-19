@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '@/lib/api';
-import { TranscribeResponse } from '../types';
+import { AssistantQuotaSummary, TranscribeResponse } from '../types';
 
 export const MAX_RECORDING_SECONDS = 45;
 export const WARNING_RECORDING_SECONDS = 35;
@@ -28,7 +28,10 @@ function pickSupportedMimeType(): string | null {
 }
 
 interface UseVoiceDictationOptions {
-  onTranscribed: (text: string) => void | Promise<void>;
+  onTranscribed: (
+    text: string,
+    quota?: AssistantQuotaSummary,
+  ) => void | Promise<void>;
   onError: (message: string) => void;
 }
 
@@ -202,7 +205,7 @@ export function useVoiceDictation({
           formData,
         );
         if (res?.text?.trim()) {
-          await onTranscribed(res.text.trim());
+          await onTranscribed(res.text.trim(), res.quota);
         } else {
           onError('No se pudo reconocer texto en el audio.');
         }

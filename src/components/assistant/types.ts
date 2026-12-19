@@ -41,6 +41,18 @@ export interface AssistantSummaryData {
   ownerTakesFromCash: number;
 }
 
+export interface AssistantQuotaSummary {
+  audioRemaining: number;
+  audioLimit: number;
+  textRemaining: number;
+  textLimit: number;
+}
+
+export interface AssistantQuotaStatus extends AssistantQuotaSummary {
+  audioUsed: number;
+  textUsed: number;
+}
+
 export type InterpretResponse =
   | {
       operation: 'propose_movements';
@@ -48,20 +60,24 @@ export type InterpretResponse =
       expiresAt: string;
       movements: ProposedMovementResponseItem[];
       message: string;
+      quota?: AssistantQuotaSummary;
     }
   | {
       operation: 'summary';
       periodId: string;
       message: string;
       summary: AssistantSummaryData;
+      quota?: AssistantQuotaSummary;
     }
   | {
       operation: 'question';
       message: string;
+      quota?: AssistantQuotaSummary;
     };
 
 export interface TranscribeResponse {
   text: string;
+  quota?: AssistantQuotaSummary;
 }
 
 export interface ConfirmProposalResponse {

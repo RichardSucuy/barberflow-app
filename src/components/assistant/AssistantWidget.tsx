@@ -9,12 +9,15 @@ import { ProposalCard } from './ProposalCard';
 export function AssistantWidget() {
   const { user, loading: authLoading } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
   const [inputText, setInputText] = useState('');
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   const {
     messages,
     activeProposal,
+    quota,
+    loadQuotaOnce,
     status,
     error,
     clearError,
@@ -25,6 +28,14 @@ export function AssistantWidget() {
   } = useAssistant();
 
   const isAnalyzing = status === 'transcribing' || status === 'interpreting';
+  const audioExhausted = quota !== null && quota.audioRemaining <= 0;
+  const textExhausted = quota !== null && quota.textRemaining <= 0;
+
+  useEffect(() => {
+    if (isOpen && user) {
+      void loadQuotaOnce();
+    }
+  }, [isOpen, user, loadQuotaOnce]);
 
   useEffect(() => {
     if (isOpen) {
@@ -43,7 +54,7 @@ export function AssistantWidget() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inputText.trim() || isBusy || voice.isRecording) return;
+    if (!inputText.trim() || isBusy || voice.isRecording || textExhausted) return;
     const textToSend = inputText;
     setInputText('');
     await sendText(textToSend);
@@ -52,7 +63,7 @@ export function AssistantWidget() {
   const handleMicToggle = async () => {
     if (voice.isRecording) {
       voice.stopRecording();
-    } else if (!isBusy) {
+    } else if (!isBusy && !audioExhausted) {
       clearError();
       await voice.startRecording();
     }
@@ -93,41 +104,69 @@ export function AssistantWidget() {
         >
           <div className="pointer-events-auto w-full sm:w-[420px] sm:m-4 bg-white border border-slate-200 rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[88vh] sm:max-h-[620px] overflow-hidden">
             {/* Header */}
-            <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-200 bg-slate-50">
-              <div className="min-w-0">
-                <h2 className="text-sm sm:text-base font-bold text-slate-800 truncate">
-                  Asistente BarberFlow
-                </h2>
-                <p className="text-xs text-slate-500 truncate">
-                  {status === 'recording'
-                    ? 'Escuchando...'
-                    : isAnalyzing
-                      ? 'Analizando tu consulta...'
-                      : status === 'confirming'
-                        ? 'Guardando cambios...'
-                        : 'Voz o texto · Confirmación en 2 pasos'}
-                </p>
+            <div className="px-4 py-3 border-b border-slate-200 bg-slate-50">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <h2 className="text-sm sm:text-base font-bold text-slate-800 truncate">
+                    Asistente BarberFlow
+                  </h2>
+                  <p className="text-xs text-slate-500 truncate">
+                    {status === 'recording'
+                      ? 'Escuchando...'
+                      : isAnalyzing
+                        ? 'Analizando tu consulta...'
+                        : status === 'confirming'
+                          ? 'Guardando cambios...'
+                          : quota
+                            ? `🎤 ${quota.audioRemaining}/${quota.audioLimit} · 💬 ${quota.textRemaining}/${quota.textLimit}`
+                            : 'Voz o texto · Confirmación en 2 pasos'}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setShowGuide((prev) => !prev)}
+                    aria-expanded={showGuide}
+                    className="min-h-[44px] px-2.5 rounded-lg text-xs font-medium text-blue-700 hover:bg-blue-50 transition-colors"
+                  >
+                    ¿Cómo usarlo?
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsOpen(false)}
+                    aria-label="Cerrar asistente"
+                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-200/70 hover:text-slate-800"
+                  >
+                    <svg
+                      className="w-5 h-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M6 18L18 6M6 6l12 12"
+                      />
+                    </svg>
+                  </button>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                aria-label="Cerrar asistente"
-                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-200/70 hover:text-slate-800"
-              >
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
+
+              {showGuide && (
+                <div className="mt-2.5 rounded-xl border border-blue-200 bg-white p-3 text-xs text-slate-700 space-y-2">
+                  <p className="font-semibold text-slate-800">Ejemplos rápidos:</p>
+                  <ul className="space-y-1 text-slate-600 list-disc list-inside">
+                    <li>&ldquo;Corte de 15 dólares&rdquo;</li>
+                    <li>&ldquo;Gasté 4 en cuchillas&rdquo;</li>
+                    <li>&ldquo;¿Cuánto llevo en caja?&rdquo;</li>
+                  </ul>
+                  <p className="pt-1 border-t border-slate-100 text-[11px] font-medium text-blue-700">
+                    Nada se guarda hasta que pulses Confirmar.
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Body / Conversación */}
@@ -247,6 +286,20 @@ export function AssistantWidget() {
               </div>
             )}
 
+            {/* Avisos inline de degradación por cuota agotada */}
+            {(audioExhausted || textExhausted) && (
+              <div className="px-3.5 py-2 text-xs font-medium bg-amber-50 border-t border-amber-200 text-amber-800 space-y-1">
+                {audioExhausted && (
+                  <p>Sin notas de voz por hoy — puedes seguir escribiendo.</p>
+                )}
+                {textExhausted && (
+                  <p>
+                    Alcanzaste el límite diario de mensajes de texto. Intenta nuevamente mañana.
+                  </p>
+                )}
+              </div>
+            )}
+
             {/* Composer */}
             <form
               onSubmit={handleSubmit}
@@ -255,7 +308,7 @@ export function AssistantWidget() {
               <button
                 type="button"
                 onClick={handleMicToggle}
-                disabled={isBusy}
+                disabled={isBusy || audioExhausted}
                 aria-label={
                   voice.isRecording ? 'Detener grabación' : 'Dictar por voz'
                 }
@@ -294,15 +347,24 @@ export function AssistantWidget() {
                 type="text"
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
-                disabled={isBusy || voice.isRecording}
+                disabled={isBusy || voice.isRecording || textExhausted}
                 maxLength={1200}
-                placeholder="Ej: Corte de 15 dólares..."
+                placeholder={
+                  textExhausted
+                    ? 'Límite diario de texto alcanzado'
+                    : 'Ej: Corte de 15 dólares...'
+                }
                 className="min-w-0 flex-1 min-h-[44px] px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-blue-500 outline-none disabled:opacity-50"
               />
 
               <button
                 type="submit"
-                disabled={isBusy || voice.isRecording || !inputText.trim()}
+                disabled={
+                  isBusy ||
+                  voice.isRecording ||
+                  textExhausted ||
+                  !inputText.trim()
+                }
                 aria-label="Enviar mensaje"
                 className="min-h-[44px] min-w-[44px] shrink-0 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold disabled:opacity-50 transition-colors"
               >
