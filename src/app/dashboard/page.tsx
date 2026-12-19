@@ -92,6 +92,17 @@ export default function DashboardPage() {
     if (user) {
       fetchData();
     }
+
+    const handleMovementsUpdated = () => {
+      if (user) {
+        void fetchData();
+      }
+    };
+
+    window.addEventListener('barberflow:movements-updated', handleMovementsUpdated);
+    return () => {
+      window.removeEventListener('barberflow:movements-updated', handleMovementsUpdated);
+    };
   }, [user, authLoading, router]);
 
   const handleLogout = () => {

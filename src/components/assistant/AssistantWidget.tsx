@@ -1,0 +1,304 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { useAuth } from '@/context/AuthContext';
+import { MAX_RECORDING_SECONDS } from './hooks/useVoiceDictation';
+import { useAssistant } from './hooks/useAssistant';
+import { ProposalCard } from './ProposalCard';
+
+export function AssistantWidget() {
+  const { user, loading: authLoading } = useAuth();
+  const [isOpen, setIsOpen] = useState(false);
+  const [inputText, setInputText] = useState('');
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+  const {
+    messages,
+    activeProposal,
+    status,
+    error,
+    clearError,
+    sendText,
+    confirmProposal,
+    cancelProposal,
+    voice,
+  } = useAssistant();
+
+  useEffect(() => {
+    if (isOpen) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [isOpen, messages, activeProposal, error]);
+
+  if (authLoading || !user) {
+    return null;
+  }
+
+  const isBusy =
+    status === 'transcribing' ||
+    status === 'interpreting' ||
+    status === 'confirming';
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inputText.trim() || isBusy || voice.isRecording) return;
+    const textToSend = inputText;
+    setInputText('');
+    await sendText(textToSend);
+  };
+
+  const handleMicToggle = async () => {
+    if (voice.isRecording) {
+      voice.stopRecording();
+    } else if (!isBusy) {
+      clearError();
+      await voice.startRecording();
+    }
+  };
+
+  return (
+    <>
+      {!isOpen && (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          aria-label="Abrir asistente de caja"
+          className="fixed bottom-4 right-4 z-40 min-h-[44px] min-w-[44px] px-4 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-lg flex items-center gap-2 text-sm font-semibold transition-colors"
+        >
+          <svg
+            className="w-5 h-5 shrink-0"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"
+            />
+          </svg>
+          <span className="hidden sm:inline">Asistente</span>
+        </button>
+      )}
+
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-end sm:justify-end bg-slate-900/40 sm:bg-transparent sm:pointer-events-none"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Asistente de BarberFlow"
+        >
+          <div className="pointer-events-auto w-full sm:w-[420px] sm:m-4 bg-white border border-slate-200 rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[88vh] sm:max-h-[620px] overflow-hidden">
+            {/* Header */}
+            <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-200 bg-slate-50">
+              <div className="min-w-0">
+                <h2 className="text-sm sm:text-base font-bold text-slate-800 truncate">
+                  Asistente BarberFlow
+                </h2>
+                <p className="text-xs text-slate-500 truncate">
+                  {status === 'recording'
+                    ? 'Escuchando...'
+                    : status === 'transcribing'
+                      ? 'Transcribiendo audio...'
+                      : status === 'interpreting'
+                        ? 'Interpretando...'
+                        : status === 'confirming'
+                          ? 'Guardando cambios...'
+                          : 'Voz o texto · Confirmación en 2 pasos'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                aria-label="Cerrar asistente"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-200/70 hover:text-slate-800"
+              >
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
+
+            {/* Body / Conversación */}
+            <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-3 bg-white">
+              {messages.map((msg) => (
+                <div
+                  key={msg.id}
+                  className={`flex flex-col ${
+                    msg.role === 'user' ? 'items-end' : 'items-start'
+                  }`}
+                >
+                  <div
+                    className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-sm break-words ${
+                      msg.role === 'user'
+                        ? 'bg-blue-600 text-white rounded-br-sm'
+                        : 'bg-slate-100 text-slate-800 rounded-bl-sm'
+                    }`}
+                  >
+                    {msg.text}
+                  </div>
+
+                  {msg.summary && (
+                    <div className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 grid grid-cols-2 gap-2 text-xs">
+                      <div className="bg-white rounded-lg p-2 border border-slate-100">
+                        <p className="text-slate-500">Ingresos</p>
+                        <p className="font-bold text-emerald-700 tabular-nums">
+                          ${msg.summary.totalIncome.toFixed(2)}
+                        </p>
+                      </div>
+                      <div className="bg-white rounded-lg p-2 border border-slate-100">
+                        <p className="text-slate-500">Gastos local</p>
+                        <p className="font-bold text-red-700 tabular-nums">
+                          ${msg.summary.totalLocalExpense.toFixed(2)}
+                        </p>
+                      </div>
+                      <div className="bg-white rounded-lg p-2 border border-slate-100">
+                        <p className="text-slate-500">En caja</p>
+                        <p className="font-bold text-slate-800 tabular-nums">
+                          ${msg.summary.cashInBox.toFixed(2)}
+                        </p>
+                      </div>
+                      <div className="bg-white rounded-lg p-2 border border-slate-100">
+                        <p className="text-slate-500">Pago neto</p>
+                        <p className="font-bold text-blue-700 tabular-nums">
+                          ${msg.summary.netPayment.toFixed(2)}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+
+              {activeProposal && (
+                <ProposalCard
+                  key={activeProposal.proposalId}
+                  proposal={activeProposal}
+                  disabled={status === 'confirming'}
+                  onConfirm={confirmProposal}
+                  onCancel={cancelProposal}
+                />
+              )}
+
+              {error && (
+                <div
+                  role="alert"
+                  className="flex items-start justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs sm:text-sm text-red-700"
+                >
+                  <span className="break-words">{error}</span>
+                  <button
+                    type="button"
+                    onClick={clearError}
+                    aria-label="Cerrar error"
+                    className="shrink-0 font-semibold px-1 text-red-500 hover:text-red-700"
+                  >
+                    ✕
+                  </button>
+                </div>
+              )}
+
+              <div ref={messagesEndRef} />
+            </div>
+
+            {/* Banner de grabación 35s-45s */}
+            {voice.isRecording && (
+              <div
+                className={`px-3.5 py-2 text-xs font-medium flex items-center justify-between gap-2 border-t ${
+                  voice.isNearLimit
+                    ? 'bg-amber-50 border-amber-200 text-amber-800'
+                    : 'bg-red-50 border-red-200 text-red-700'
+                }`}
+              >
+                <span>
+                  {voice.isNearLimit
+                    ? `Quedan pocos segundos (${voice.elapsedSeconds}s / ${MAX_RECORDING_SECONDS}s)`
+                    : `Grabando audio... ${voice.elapsedSeconds}s / ${MAX_RECORDING_SECONDS}s`}
+                </span>
+                <button
+                  type="button"
+                  onClick={voice.stopRecording}
+                  className="font-semibold underline"
+                >
+                  Detener
+                </button>
+              </div>
+            )}
+
+            {/* Composer */}
+            <form
+              onSubmit={handleSubmit}
+              className="p-3 border-t border-slate-200 bg-slate-50 flex items-center gap-2"
+            >
+              <button
+                type="button"
+                onClick={handleMicToggle}
+                disabled={isBusy}
+                aria-label={
+                  voice.isRecording ? 'Detener grabación' : 'Dictar por voz'
+                }
+                className={`min-h-[44px] min-w-[44px] shrink-0 inline-flex items-center justify-center rounded-lg border transition-colors disabled:opacity-50 ${
+                  voice.isRecording
+                    ? 'bg-red-600 border-red-600 text-white hover:bg-red-700'
+                    : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                {voice.isRecording ? (
+                  <svg
+                    className="w-5 h-5"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <rect x="6" y="6" width="12" height="12" rx="2" />
+                  </svg>
+                ) : (
+                  <svg
+                    className="w-5 h-5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"
+                    />
+                  </svg>
+                )}
+              </button>
+
+              <input
+                type="text"
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                disabled={isBusy || voice.isRecording}
+                maxLength={1200}
+                placeholder="Ej: Corte de 15 dólares..."
+                className="min-w-0 flex-1 min-h-[44px] px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-blue-500 outline-none disabled:opacity-50"
+              />
+
+              <button
+                type="submit"
+                disabled={isBusy || voice.isRecording || !inputText.trim()}
+                aria-label="Enviar mensaje"
+                className="min-h-[44px] min-w-[44px] shrink-0 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold disabled:opacity-50 transition-colors"
+              >
+                Enviar
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

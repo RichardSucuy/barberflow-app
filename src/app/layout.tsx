@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AuthProvider } from "@/context/AuthContext";
+import { AssistantWidget } from "@/components/assistant/AssistantWidget";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import "./globals.css";
 
@@ -19,6 +20,7 @@ export default function RootLayout({
         <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!}>
           <AuthProvider>
             {children}
+            <AssistantWidget />
           </AuthProvider>
         </GoogleOAuthProvider>
       </body>

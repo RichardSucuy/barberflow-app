@@ -63,6 +63,17 @@ export default function MovementsPage() {
     };
   }, [user, authLoading, router]);
 
+  useEffect(() => {
+    if (!user) return;
+    const handleMovementsUpdated = () => {
+      void fetchMovements();
+    };
+    window.addEventListener('barberflow:movements-updated', handleMovementsUpdated);
+    return () => {
+      window.removeEventListener('barberflow:movements-updated', handleMovementsUpdated);
+    };
+  }, [user, fetchMovements]);
+
   if (authLoading) return <p className="p-6 text-slate-600">Cargando...</p>;
 
   return (
