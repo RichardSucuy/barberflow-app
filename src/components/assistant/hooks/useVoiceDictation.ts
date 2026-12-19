@@ -97,6 +97,24 @@ export function useVoiceDictation({
     setIsRecording(false);
   }, [clearTimers]);
 
+  const cancelRecording = useCallback(() => {
+    abortedRef.current = true;
+    clearTimers();
+    const recorder = mediaRecorderRef.current;
+    if (recorder && recorder.state !== 'inactive') {
+      try {
+        recorder.stop();
+      } catch {
+        // Ignorar si ya estaba detenido
+      }
+    }
+    releaseStream();
+    chunksRef.current = [];
+    totalBytesRef.current = 0;
+    setElapsedSeconds(0);
+    setIsRecording(false);
+  }, [clearTimers, releaseStream]);
+
   const startRecording = useCallback(async () => {
     if (isRecording || isTranscribing) return;
 
@@ -264,5 +282,6 @@ export function useVoiceDictation({
     isNearLimit: elapsedSeconds >= WARNING_RECORDING_SECONDS,
     startRecording,
     stopRecording,
+    cancelRecording,
   };
 }

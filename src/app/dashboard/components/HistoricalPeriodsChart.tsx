@@ -73,14 +73,16 @@ export function HistoricalPeriodsChart({ periods, loading }: HistoricalPeriodsCh
             </svg>
           </div>
           <div>
-            <h3 className="text-base sm:text-lg font-semibold text-slate-800">Historial de Periodos</h3>
-            <p className="text-xs sm:text-sm text-slate-500">Últimos {safePeriods.length} periodos</p>
+            <h3 className="text-base sm:text-lg font-bold text-slate-900">Historial de Periodos</h3>
+            <p className="text-xs sm:text-sm text-slate-600">Últimos {safePeriods.length} periodos</p>
           </div>
         </div>
 
         <button
+          type="button"
           onClick={() => setIsExpanded(!isExpanded)}
-          className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
+          aria-label={isExpanded ? 'Colapsar historial' : 'Expandir historial'}
+          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center hover:bg-slate-100 rounded-lg transition-colors"
         >
           <svg className={`w-5 h-5 text-slate-600 transition-transform ${isExpanded ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -91,23 +93,21 @@ export function HistoricalPeriodsChart({ periods, loading }: HistoricalPeriodsCh
       {isExpanded && (
         <>
           <div className="mb-8">
-            <h4 className="text-sm font-semibold text-slate-700 mb-4 text-center sm:text-left">División de Ganancias</h4>
+            <h4 className="text-sm font-semibold text-slate-900 mb-4 text-center sm:text-left">División de Ganancias</h4>
             <div className="h-[250px] sm:h-[300px] w-full">
               {isClient && (
                 <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                    {/* Eje X: Solo texto de fechas, SIN formatCurrency */}
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
                     <XAxis 
                     dataKey="name" 
-                    tick={{fontSize: 12, fill: '#64748b'}} 
+                    tick={{fontSize: 12, fill: '#475569'}} 
                     axisLine={false}
                     tickLine={false}
                     />
-                    {/* Eje Y: Valores de dinero COMPACTOS */}
                     <YAxis 
                     tickFormatter={(val) => formatCurrency(val, true)} 
-                    tick={{fontSize: 12, fill: '#64748b'}} 
+                    tick={{fontSize: 12, fill: '#475569'}} 
                     axisLine={false}
                     tickLine={false}
                     />
@@ -115,11 +115,11 @@ export function HistoricalPeriodsChart({ periods, loading }: HistoricalPeriodsCh
                     formatter={(value: number | string | ReadonlyArray<number | string> | undefined) =>
                       formatCurrency(Number(Array.isArray(value) ? value[0] : (value ?? 0)))
                     } 
-                    contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                    contentStyle={{ borderRadius: '8px', border: '1px solid #e2e8f0', backgroundColor: '#ffffff', color: '#0f172a', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                     />
-                    <Legend iconType="circle" />
-                    <Bar dataKey="Trabajador" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="Dueño" fill="#8b5cf6" radius={[4, 4, 0, 0]} />
+                    <Legend iconType="circle" wrapperStyle={{ color: '#0f172a' }} />
+                    <Bar dataKey="Trabajador" fill="#111827" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Dueño" fill="#d97706" radius={[4, 4, 0, 0]} />
                 </BarChart>
                 </ResponsiveContainer>
               )}
@@ -127,21 +127,21 @@ export function HistoricalPeriodsChart({ periods, loading }: HistoricalPeriodsCh
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold text-slate-700 mb-4">Detalle de Periodos</h4>
+            <h4 className="text-sm font-semibold text-slate-900 mb-4">Detalle de Periodos</h4>
             
             {/* Mobile Cards */}
-            <div className="md:hidden space-y-4">
+            <div className="md:hidden space-y-3">
               {safePeriods.map((p) => (
-                <Link key={p.id} href={`/period-detail/${p.id}`} className="block bg-white rounded-xl p-4 border-2 border-slate-100 shadow-sm active:scale-[0.98] transition-all">
-                  <div className="flex justify-between border-b pb-2 mb-3">
-                    <span className="text-sm font-bold text-slate-700">{new Date(p.closedAt).toLocaleDateString()}</span>
-                    <span className="text-emerald-600 font-bold">${(p.totalIncome || 0).toFixed(2)}</span>
+                <Link key={p.id} href={`/period-detail/${p.id}`} className="block bg-white rounded-xl p-4 border border-slate-200 shadow-xs hover:border-amber-300 transition-colors">
+                  <div className="flex justify-between border-b border-slate-100 pb-2 mb-3">
+                    <span className="text-sm font-bold text-slate-900">{new Date(p.closedAt).toLocaleDateString()}</span>
+                    <span className="text-emerald-700 font-bold tabular-nums">${(p.totalIncome || 0).toFixed(2)}</span>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 text-center text-xs">
-                    <div className="bg-blue-50 p-2 rounded">T: ${(p.workerShare || 0).toFixed(2)}</div>
-                    <div className="bg-purple-50 p-2 rounded">D: ${(p.ownerShare || 0).toFixed(2)}</div>
+                  <div className="grid grid-cols-2 gap-2 text-center text-xs font-semibold">
+                    <div className="bg-slate-100 text-slate-900 p-2 rounded tabular-nums">T: ${(p.workerShare || 0).toFixed(2)}</div>
+                    <div className="bg-amber-50 text-amber-800 p-2 rounded tabular-nums">D: ${(p.ownerShare || 0).toFixed(2)}</div>
                   </div>
-                  <div className="mt-3 bg-green-50 p-2 rounded text-center text-green-700 font-bold">
+                  <div className="mt-2.5 bg-emerald-50 p-2 rounded text-center text-emerald-800 font-bold tabular-nums">
                     Neto: ${(p.netPayment || 0).toFixed(2)}
                   </div>
                 </Link>
@@ -150,9 +150,9 @@ export function HistoricalPeriodsChart({ periods, loading }: HistoricalPeriodsCh
 
             {/* Desktop Table */}
             <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm text-slate-900">
                 <thead>
-                  <tr className="border-b-2 border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider">
+                  <tr className="border-b-2 border-slate-200 text-slate-600 uppercase text-[11px] tracking-wider">
                     <th className="text-left py-3 px-4">Fecha</th>
                     <th className="text-right py-3 px-4">Ingresos</th>
                     <th className="text-right py-3 px-4">Trabajador</th>
@@ -164,13 +164,13 @@ export function HistoricalPeriodsChart({ periods, loading }: HistoricalPeriodsCh
                 <tbody className="divide-y divide-slate-100">
                   {safePeriods.map((p) => (
                     <tr key={p.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="py-3 px-4 font-medium">{new Date(p.closedAt).toLocaleDateString()}</td>
-                      <td className="py-3 px-4 text-right text-emerald-600 font-semibold">${(p.totalIncome || 0).toFixed(2)}</td>
-                      <td className="py-3 px-4 text-right text-blue-600">${(p.workerShare || 0).toFixed(2)}</td>
-                      <td className="py-3 px-4 text-right text-purple-600">${(p.ownerShare || 0).toFixed(2)}</td>
-                      <td className="py-3 px-4 text-right font-bold text-green-700">${(p.netPayment || 0).toFixed(2)}</td>
+                      <td className="py-3 px-4 font-medium text-slate-900">{new Date(p.closedAt).toLocaleDateString()}</td>
+                      <td className="py-3 px-4 text-right text-emerald-700 font-semibold tabular-nums">${(p.totalIncome || 0).toFixed(2)}</td>
+                      <td className="py-3 px-4 text-right text-slate-900 tabular-nums">${(p.workerShare || 0).toFixed(2)}</td>
+                      <td className="py-3 px-4 text-right text-amber-700 tabular-nums">${(p.ownerShare || 0).toFixed(2)}</td>
+                      <td className="py-3 px-4 text-right font-bold text-emerald-800 tabular-nums">${(p.netPayment || 0).toFixed(2)}</td>
                       <td className="py-3 px-4 text-center">
-                        <Link href={`/period-detail/${p.id}`} className="text-blue-600 hover:underline font-medium">Ver</Link>
+                        <Link href={`/period-detail/${p.id}`} className="text-amber-700 hover:underline font-semibold">Ver</Link>
                       </td>
                     </tr>
                   ))}
