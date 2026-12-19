@@ -6,6 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
 import { Period, Movement, ClosedPeriod, MovementStats } from '@/types';
 import { DashboardHeader } from './components/DashboardHeader';
+import { BrandMark } from '@/components/BrandMark';
 import { QuickActionsGrid } from './components/QuickActionsGrid';
 import { CurrentPeriodStats } from './components/CurrentPeriodStats';
 import { HistoricalPeriodsChart } from './components/HistoricalPeriodsChart';
@@ -96,9 +97,10 @@ export default function DashboardPage() {
 
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900">
-        <div className="flex flex-col items-center gap-3">
-          <svg className="animate-spin h-9 w-9 text-amber-600" viewBox="0 0 24 24">
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900 px-4">
+        <div className="w-full max-w-xs bg-white border border-slate-200 rounded-2xl p-6 shadow-xs flex flex-col items-center gap-4 text-center">
+          <BrandMark size="md" />
+          <svg className="animate-spin h-8 w-8 text-amber-600" viewBox="0 0 24 24" aria-hidden="true">
             <circle
               className="opacity-25"
               cx="12"
@@ -114,7 +116,7 @@ export default function DashboardPage() {
               d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
             />
           </svg>
-          <p className="text-sm text-slate-600 font-medium">Cargando dashboard...</p>
+          <p className="text-sm text-slate-600 font-medium">Cargando tu caja...</p>
         </div>
       </div>
     );

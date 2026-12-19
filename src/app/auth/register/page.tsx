@@ -1,12 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useAuth } from '@/context/AuthContext';
-import { api } from '@/lib/api';
-import { AuthResponse } from '@/types';
 import { CredentialResponse, GoogleLogin } from '@react-oauth/google';
+import { useAuth } from '@/context/AuthContext';
+import { api, ApiError } from '@/lib/api';
+import { AuthResponse } from '@/types';
+import { BrandMark } from '@/components/BrandMark';
+
+type AuthPhase = 'idle' | 'submitting' | 'google' | 'redirecting';
 
 export default function RegisterPage() {
   const [name, setName] = useState('');
@@ -14,198 +17,267 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [phase, setPhase] = useState<AuthPhase>('idle');
   const router = useRouter();
-  const { login } = useAuth();
+  const { user, loading: authLoading, login } = useAuth();
+
+  useEffect(() => {
+    if (!authLoading && user) {
+      router.replace('/dashboard');
+    }
+  }, [authLoading, user, router]);
+
+  const isBusy = phase !== 'idle';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isBusy) return;
+
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    if (!trimmedName) {
+      setError('Ingresa tu nombre completo.');
+      return;
+    }
+    if (!trimmedEmail || !trimmedEmail.includes('@')) {
+      setError('Ingresa un correo electrónico válido.');
+      return;
+    }
+    if (password.length < 8) {
+      setError('La contraseña debe tener al menos 8 caracteres.');
+      return;
+    }
+
     setError('');
-    setLoading(true);
+    setPhase('submitting');
 
     try {
-      await api.post('/auth/register', { name, email, password });
-      const loginResponse: AuthResponse = await api.post('/auth/login', { email, password });
+      await api.post('/auth/register', {
+        name: trimmedName,
+        email: trimmedEmail,
+        password,
+      });
+      const loginResponse = await api.post<AuthResponse>('/auth/login', {
+        email: trimmedEmail,
+        password,
+      });
       await login(loginResponse.accessToken);
-      router.push('/dashboard');
+      setPhase('redirecting');
+      router.replace('/dashboard');
     } catch (err) {
-      setError('Error al registrarse. El email puede estar en uso.');
-    } finally {
-      setLoading(false);
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'No se pudo crear la cuenta. El correo podría estar en uso.',
+      );
+      setPhase('idle');
     }
   };
 
   const handleGoogleSuccess = async (credentialResponse: CredentialResponse) => {
+    if (isBusy) return;
+    if (!credentialResponse.credential) {
+      setError('No se recibió el token de Google. Intenta nuevamente.');
+      return;
+    }
+
+    setError('');
+    setPhase('google');
+
     try {
-      const response: AuthResponse = await api.post('/auth/google', {
+      const response = await api.post<AuthResponse>('/auth/google', {
         idToken: credentialResponse.credential,
       });
       await login(response.accessToken);
-      router.push('/dashboard');
+      setPhase('redirecting');
+      router.replace('/dashboard');
     } catch (err) {
-      setError('Error al autenticar con Google');
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'No se pudo autenticar con Google. Intenta nuevamente.',
+      );
+      setPhase('idle');
     }
   };
 
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 relative overflow-hidden px-4">
-      
-      {/* Fondo decorativo */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-400/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-blue-300/10 rounded-full blur-3xl" />
+  const isTransitioning =
+    phase === 'redirecting' || phase === 'google' || (!authLoading && !!user);
+
+  if (authLoading || isTransitioning) {
+    const statusText =
+      phase === 'google'
+        ? 'Verificando tu cuenta de Google...'
+        : 'Entrando a BarberFlow...';
+
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900 px-4">
+        <div className="w-full max-w-xs bg-white border border-slate-200 rounded-2xl p-6 shadow-xs flex flex-col items-center gap-4 text-center">
+          <BrandMark size="md" />
+          <svg
+            className="animate-spin h-8 w-8 text-amber-600"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <circle
+              className="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              strokeWidth="4"
+              fill="none"
+            />
+            <path
+              className="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            />
+          </svg>
+          <p className="text-sm font-medium text-slate-600">{statusText}</p>
+        </div>
       </div>
+    );
+  }
 
-      {/* Botón volver al inicio */}
-      <Link 
-        href="/"
-        className="
-          absolute top-6 left-6 
-          flex items-center gap-2
-          px-4 py-2 
-          text-sm font-medium text-slate-600 
-          hover:text-slate-900
-          transition-colors duration-200
-          group
-        "
-      >
-        <svg 
-          className="w-4 h-4 group-hover:-translate-x-1 transition-transform" 
-          fill="none" 
-          viewBox="0 0 24 24" 
-          stroke="currentColor"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-        </svg>
-        Volver al inicio
-      </Link>
-
-      {/* Card de registro */}
-      <div className="relative w-full max-w-md">
-        
-        {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-black text-slate-800 mb-2">
-            Barber<span className="text-blue-600">Flow</span>
-          </h1>
-          <p className="text-slate-600 text-sm">Crea tu cuenta</p>
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-center px-4 py-6 sm:py-10">
+      <div className="w-full max-w-md mx-auto">
+        <div className="mb-4">
+          <Link
+            href="/"
+            className="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
+          >
+            <svg
+              className="w-4 h-4 shrink-0"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 19l-7-7 7-7"
+              />
+            </svg>
+            <span>Volver al inicio</span>
+          </Link>
         </div>
 
-        {/* Card principal */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-xl">
-          
-          {/* Mensaje de error */}
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-xs">
+          <div className="text-center mb-6">
+            <div className="flex justify-center mb-3">
+              <BrandMark size="lg" />
+            </div>
+            <h1 className="text-xl font-bold text-slate-900">Crear cuenta</h1>
+            <p className="text-sm text-slate-600 mt-1">
+              Empieza a llevar tu caja diaria en segundos
+            </p>
+          </div>
+
           {error && (
-            <div className="mb-6 px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+            <div
+              role="alert"
+              className="mb-5 px-3.5 py-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm break-words"
+            >
               {error}
             </div>
           )}
 
-          {/* Google Login */}
-          <div className="mb-6">
+          {/* Continuar con Google */}
+          <div className="mb-5 flex justify-center overflow-hidden">
             <GoogleLogin
               onSuccess={handleGoogleSuccess}
-              onError={() => setError('Error al registrarse con Google')}
+              onError={() =>
+                setError('No se pudo completar el registro con Google.')
+              }
+              width="320"
+              text="continue_with"
             />
           </div>
 
-          {/* Separador */}
-          <div className="relative mb-6">
+          <div className="relative my-5">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200"></div>
+              <div className="w-full border-t border-slate-200" />
             </div>
             <div className="relative flex justify-center text-xs">
               <span className="px-3 bg-white text-slate-500 font-medium">
-                O regístrate con email
+                o con tu correo
               </span>
             </div>
           </div>
 
-          {/* Formulario */}
-          <form onSubmit={handleSubmit} className="space-y-5">
-            
-            {/* Nombre */}
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
+              <label
+                htmlFor="register-name"
+                className="block text-sm font-medium text-slate-700 mb-1.5"
+              >
                 Nombre completo
               </label>
               <input
+                id="register-name"
                 type="text"
+                autoComplete="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="
-                  w-full px-4 py-3 
-                  bg-slate-50 
-                  border border-slate-300 
-                  rounded-lg 
-                  text-slate-900 placeholder-slate-400
-                  focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                  transition-all duration-200
-                "
+                disabled={isBusy}
+                className="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 disabled:opacity-50"
                 placeholder="Juan Pérez"
                 required
               />
             </div>
 
-            {/* Email */}
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
+              <label
+                htmlFor="register-email"
+                className="block text-sm font-medium text-slate-700 mb-1.5"
+              >
                 Correo electrónico
               </label>
               <input
+                id="register-email"
                 type="email"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="
-                  w-full px-4 py-3 
-                  bg-slate-50 
-                  border border-slate-300 
-                  rounded-lg 
-                  text-slate-900 placeholder-slate-400
-                  focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                  transition-all duration-200
-                "
-                placeholder="tu@email.com"
+                disabled={isBusy}
+                className="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 disabled:opacity-50"
+                placeholder="tu@correo.com"
                 required
               />
             </div>
 
-            {/* Contraseña con toggle */}
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
+              <label
+                htmlFor="register-password"
+                className="block text-sm font-medium text-slate-700 mb-1.5"
+              >
                 Contraseña
               </label>
               <div className="relative">
                 <input
+                  id="register-password"
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  disabled={isBusy}
                   minLength={8}
-                  className="
-                    w-full px-4 py-3 pr-12
-                    bg-slate-50 
-                    border border-slate-300 
-                    rounded-lg 
-                    text-slate-900 placeholder-slate-400
-                    focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                    transition-all duration-200
-                  "
+                  className="w-full min-h-[44px] px-3.5 py-2.5 pr-12 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 disabled:opacity-50"
                   placeholder="Mínimo 8 caracteres"
                   required
                 />
-                
-                {/* Botón mostrar/ocultar */}
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="
-                    absolute right-3 top-1/2 -translate-y-1/2
-                    p-1.5 rounded-md
-                    text-slate-400 hover:text-slate-600
-                    hover:bg-slate-100
-                    transition-colors duration-200
-                  "
-                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  disabled={isBusy}
+                  aria-label={
+                    showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'
+                  }
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 disabled:opacity-50"
                 >
                   {showPassword ? (
                     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -224,48 +296,35 @@ export default function RegisterPage() {
               </p>
             </div>
 
-            {/* Botón submit */}
             <button
               type="submit"
-              disabled={loading}
-              className="
-                w-full py-3 
-                bg-blue-600
-                hover:bg-blue-700
-                text-white font-semibold
-                rounded-lg 
-                transition-all duration-200
-                disabled:opacity-50 disabled:cursor-not-allowed
-                shadow-md hover:shadow-lg
-              "
+              disabled={isBusy}
+              className="w-full min-h-[44px] py-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg transition-colors disabled:opacity-60 inline-flex items-center justify-center gap-2"
             >
-              {loading ? (
-                <span className="flex items-center justify-center gap-2">
-                  <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+              {phase === 'submitting' ? (
+                <>
+                  <svg className="animate-spin h-4 w-4 text-amber-400" viewBox="0 0 24 24" aria-hidden="true">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                   </svg>
-                  Registrando...
-                </span>
+                  <span>Creando tu cuenta...</span>
+                </>
               ) : (
                 'Crear cuenta'
               )}
             </button>
           </form>
 
-          {/* Link a login */}
           <p className="text-center text-sm text-slate-600 mt-6">
             ¿Ya tienes cuenta?{' '}
-            <Link href="/auth/login" className="text-blue-600 hover:text-blue-700 font-medium transition-colors">
+            <Link
+              href="/auth/login"
+              className="text-amber-700 hover:text-amber-800 font-semibold"
+            >
               Inicia sesión
             </Link>
           </p>
         </div>
-
-        {/* Footer */}
-        <p className="text-center text-xs text-slate-500 mt-6">
-          Al registrarte aceptas los términos de uso y privacidad
-        </p>
       </div>
     </div>
   );
