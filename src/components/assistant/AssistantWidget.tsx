@@ -273,7 +273,7 @@ export function AssistantWidget() {
                   }`}
                 >
                   <div
-                    className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-sm break-words ${
+                    className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-[15px] leading-relaxed break-words ${
                       msg.role === 'user'
                         ? 'bg-blue-600 text-white rounded-br-sm'
                         : 'bg-slate-100 text-slate-800 rounded-bl-sm'
@@ -327,7 +327,7 @@ export function AssistantWidget() {
 
               {isAnalyzing && (
                 <div className="flex items-start" role="status" aria-live="polite">
-                  <div className="max-w-[90%] rounded-2xl rounded-bl-sm bg-slate-100 px-3.5 py-2.5 text-sm text-slate-600 inline-flex items-center gap-2">
+                  <div className="max-w-[90%] rounded-2xl rounded-bl-sm bg-slate-100 px-3.5 py-2.5 text-[15px] leading-relaxed text-slate-600 inline-flex items-center gap-2">
                     <span className="inline-flex items-center gap-1" aria-hidden="true">
                       <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
                       <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse [animation-delay:150ms]" />
@@ -472,7 +472,7 @@ export function AssistantWidget() {
                     ? 'Límite diario de texto alcanzado'
                     : 'Ej: Corte de 15 dólares...'
                 }
-                className="min-w-0 flex-1 min-h-[44px] px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-blue-500 outline-none disabled:opacity-50"
+                className="min-w-0 flex-1 min-h-[44px] px-3 py-2 text-base bg-white border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-blue-500 outline-none disabled:opacity-50"
               />
 
               <button

@@ -171,7 +171,7 @@ export function ProposalCard({
                       })
                     }
                     disabled={disabled}
-                    className="w-full min-h-[44px] px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none"
+                    className="w-full min-h-[44px] px-3 py-2 text-base bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-amber-500 outline-none"
                   >
                     <option value="INCOME">Corte/Servicio (Ingreso)</option>
                     <option value="ADVANCE">Adelanto Personal</option>
@@ -180,8 +180,8 @@ export function ProposalCard({
                   </select>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="min-w-0">
                     <label className="block text-xs font-medium text-slate-600 mb-1">
                       Monto ($)
                     </label>
@@ -194,13 +194,13 @@ export function ProposalCard({
                       }
                       disabled={disabled}
                       placeholder="0.00"
-                      className={`w-full min-h-[44px] px-3 py-2 text-sm bg-slate-50 border rounded-lg text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none ${
+                      className={`w-full min-h-[44px] px-2.5 py-2 text-base bg-slate-50 border rounded-lg text-slate-900 focus:ring-2 focus:ring-amber-500 outline-none ${
                         fieldError ? 'border-red-400 bg-red-50/40' : 'border-slate-300'
                       }`}
                     />
                   </div>
 
-                  <div>
+                  <div className="min-w-0">
                     <label className="block text-xs font-medium text-slate-600 mb-1">
                       Fecha
                     </label>
@@ -212,7 +212,7 @@ export function ProposalCard({
                         updateItem(item.key, { effectiveDate: e.target.value })
                       }
                       disabled={disabled}
-                      className="w-full min-h-[44px] px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none"
+                      className="w-full min-h-[44px] px-2 py-2 text-base bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-amber-500 outline-none"
                     />
                   </div>
                 </div>
@@ -229,7 +229,7 @@ export function ProposalCard({
                     }
                     disabled={disabled}
                     placeholder="Opcional"
-                    className="w-full min-h-[44px] px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none"
+                    className="w-full min-h-[44px] px-3 py-2 text-base bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-amber-500 outline-none"
                   />
                 </div>
               </div>

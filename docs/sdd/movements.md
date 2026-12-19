@@ -10,6 +10,9 @@ Permite al usuario autenticado gestionar los movimientos del periodo `OPEN` actu
 
 ## 2. Flujo de Carga y Creación
 - **Diseño y navegación**: comparte `DashboardHeader` + `MobileBottomNav` (`pb-20 md:pb-8`), paleta clara carbón/ámbar y badges semánticos suaves (`INCOME` emerald, `LOCAL_EXPENSE` rose, `ADVANCE` amber, `POCKET_LOAN` slate).
+- **Densidad móvil y legibilidad**:
+  - `MovementForm`: agrupa `Monto` y `Fecha` en `grid-cols-2 gap-3` con inputs/selects en `text-base` (16px, evita zoom automático en iOS).
+  - `MovementList`: lista blanca unificada estilo app bancaria en móvil (`< md`, filas compactas de 2 líneas con acciones táctiles `min-h-[44px]`), tabla limpia en desktop (`md:`) y paginación cliente de 10 en 10 (`Anterior` / `Página X de Y` / `Siguiente`) con reset a página 1 al agregar o eliminar movimientos.
 - **Carga**: `MovementsPage` consume `GET /movements/current-period` al autenticarse y expone `fetchMovements` para refrescar la lista y tarjetas de resumen tras cualquier mutación (y ante el evento `barberflow:movements-updated`).
 - **Creación (`POST /movements`)**: `MovementForm` inicializa la fecha en zona horaria `America/Guayaquil` (`YYYY-MM-DD`), envía `{ type, amount, effectiveDate, description? }` y recarga la lista al confirmar.
 
