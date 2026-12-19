@@ -9,7 +9,8 @@
 Permite al usuario autenticado gestionar los movimientos del periodo `OPEN` actual (`INCOME`, `ADVANCE`, `LOCAL_EXPENSE`, `POCKET_LOAN`): visualizar estadísticas rápidas, crear nuevos registros, editar registros existentes y eliminarlos lógicamente (*soft delete*).
 
 ## 2. Flujo de Carga y Creación
-- **Carga**: `MovementsPage` consume `GET /movements/current-period` al autenticarse y expone `fetchMovements` para refrescar la lista y tarjetas de resumen tras cualquier mutación.
+- **Diseño y navegación**: comparte `DashboardHeader` + `MobileBottomNav` (`pb-20 md:pb-8`), paleta clara carbón/ámbar y badges semánticos suaves (`INCOME` emerald, `LOCAL_EXPENSE` rose, `ADVANCE` amber, `POCKET_LOAN` slate).
+- **Carga**: `MovementsPage` consume `GET /movements/current-period` al autenticarse y expone `fetchMovements` para refrescar la lista y tarjetas de resumen tras cualquier mutación (y ante el evento `barberflow:movements-updated`).
 - **Creación (`POST /movements`)**: `MovementForm` inicializa la fecha en zona horaria `America/Guayaquil` (`YYYY-MM-DD`), envía `{ type, amount, effectiveDate, description? }` y recarga la lista al confirmar.
 
 ## 3. Flujo de Edición (`PATCH /movements/:id`)
