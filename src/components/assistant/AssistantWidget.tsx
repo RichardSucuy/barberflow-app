@@ -1,10 +1,50 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { MAX_RECORDING_SECONDS } from './hooks/useVoiceDictation';
 import { useAssistant } from './hooks/useAssistant';
 import { ProposalCard } from './ProposalCard';
+
+const VOICE_TIP_STORAGE_KEY = 'barberflow:voice-tip-dismissed';
+const voiceTipListeners = new Set<() => void>();
+
+function subscribeVoiceTip(callback: () => void) {
+  voiceTipListeners.add(callback);
+  if (typeof window !== 'undefined') {
+    window.addEventListener('storage', callback);
+  }
+  return () => {
+    voiceTipListeners.delete(callback);
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('storage', callback);
+    }
+  };
+}
+
+function getVoiceTipDismissedSnapshot(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    return window.localStorage.getItem(VOICE_TIP_STORAGE_KEY) === '1';
+  } catch {
+    return true;
+  }
+}
+
+function getVoiceTipDismissedServerSnapshot(): boolean {
+  return true;
+}
+
+function dismissVoiceTipPermanently(): void {
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(VOICE_TIP_STORAGE_KEY, '1');
+    } catch {
+      // Ignorar si localStorage no está disponible
+    }
+  }
+  voiceTipListeners.forEach((listener) => listener());
+}
 
 export function AssistantWidget() {
   const { user, loading: authLoading } = useAuth();
@@ -30,6 +70,16 @@ export function AssistantWidget() {
   const isAnalyzing = status === 'transcribing' || status === 'interpreting';
   const audioExhausted = quota !== null && quota.audioRemaining <= 0;
   const textExhausted = quota !== null && quota.textRemaining <= 0;
+  const isVoiceTipDismissed = useSyncExternalStore(
+    subscribeVoiceTip,
+    getVoiceTipDismissedSnapshot,
+    getVoiceTipDismissedServerSnapshot,
+  );
+
+  const handleOpenDrawer = () => {
+    dismissVoiceTipPermanently();
+    setIsOpen(true);
+  };
 
   useEffect(() => {
     if (isOpen && user) {
@@ -71,10 +121,50 @@ export function AssistantWidget() {
 
   return (
     <>
+      {!isOpen && !isVoiceTipDismissed && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-[8.75rem] right-4 md:bottom-20 md:right-6 z-40 max-w-[calc(100vw-2rem)] sm:max-w-xs"
+        >
+          <div className="flex items-center gap-2 rounded-xl bg-slate-900 text-white border border-amber-500/60 shadow-lg pl-3 pr-1 py-1.5">
+            <span
+              className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0"
+              aria-hidden="true"
+            />
+            <svg
+              className="w-4 h-4 text-amber-400 shrink-0"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"
+              />
+            </svg>
+            <span className="text-xs font-medium leading-snug break-words min-w-0">
+              Nuevo: dicta tus movimientos por voz
+            </span>
+            <button
+              type="button"
+              onClick={dismissVoiceTipPermanently}
+              aria-label="Descartar aviso de voz"
+              className="min-h-[44px] min-w-[44px] shrink-0 inline-flex items-center justify-center rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+
       {!isOpen && (
         <button
           type="button"
-          onClick={() => setIsOpen(true)}
+          onClick={handleOpenDrawer}
           aria-label="Abrir asistente de caja"
           className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-40 min-h-[44px] min-w-[44px] px-4 py-3 rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-amber-500/40 shadow-lg flex items-center gap-2 text-sm font-semibold transition-colors"
         >
