@@ -11,8 +11,10 @@ export function ParticleField() {
   const particles = useMemo(() => {
     const count = 3000;
     const positions = new Float32Array(count * 3);
+    let seed = 42;
     for (let i = 0; i < count * 3; i++) {
-      positions[i] = (Math.random() - 0.5) * 3;
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      positions[i] = (seed / 0xffffffff - 0.5) * 3;
     }
     return positions;
   }, []);

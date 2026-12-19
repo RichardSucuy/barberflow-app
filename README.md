@@ -1,39 +1,40 @@
-```txt
-src/
-├── app/
-│   ├── auth/
-│   │   ├── login/page.tsx          # Página de inicio de sesión
-│   │   └── register/page.tsx       # Página de registro
-│   ├── dashboard/page.tsx          # Dashboard principal
-│   ├── movements/page.tsx          # Gestión de movimientos
-│   ├── close-period/page.tsx       # Cierre de períodos
-│   ├── page.tsx                    # Landing page (ruta principal)
-│   ├── layout.tsx                  # Layout global
-│   └── globals.css                 # Estilos globales
-├── components/
-│   └── landing/
-│       ├── ParticleField.tsx       # Campo de partículas 3D (Three.js)
-│       ├── LandingHero.tsx         # Hero section con logo y título
-│       ├── CTAButton.tsx           # Botón Call-to-Action principal
-│       ├── PlatformSection.tsx     # Iconos de plataformas
-│       └── LandingFooter.tsx       # Footer del landing
-├── context/
-│   └── AuthContext.tsx             # Contexto de autenticación
-├── lib/
-│   ├── api.ts                      # Funciones para llamar backend
-│   └── auth.ts                     # Manejo de JWT
-└── types/
-    └── index.ts                    # Tipos TypeScript
-```
+# BarberFlow App
 
-📋 Descripción de rutas
-RutaComponenteDescripción/app/page.tsxLanding page - Primera vista con animación 3D y CTA/auth/loginauth/login/page.tsxLogin de usuarios/auth/registerauth/register/page.tsxRegistro de nuevos usuarios/dashboarddashboard/page.tsxPanel de control principal/movementsmovements/page.tsxGestión de movimientos diarios/close-periodclose-period/page.tsxCierre de períodos contables
+Frontend en **Next.js 16 (App Router) + React 19 + Tailwind CSS 4** para la gestión de caja de barberías conectado a `barberflow-api`.
 
-🎨 Componentes Landing
-Los componentes de la landing están modularizados en components/landing/:
+## Requisitos
 
-ParticleField: Animación 3D de fondo con Three.js
-LandingHero: Sección principal con branding
-CTAButton: Botón que redirige a /auth/login
-PlatformSection: Muestra iconos de plataformas disponibles
-LandingFooter: Footer con estado del sistema
+- Node.js 20+
+- Backend `barberflow-api` ejecutándose (por defecto en `http://localhost:3001`)
+
+## Configuración Local
+
+1. Instala dependencias:
+   ```bash
+   npm install
+   ```
+2. Crea `.env.local` a partir de [.env.example](.env.example):
+   ```env
+   NEXT_PUBLIC_API_URL="http://localhost:3001"
+   NEXT_PUBLIC_GOOGLE_CLIENT_ID="your-google-client-id.apps.googleusercontent.com"
+   ```
+3. Inicia el servidor de desarrollo:
+   ```bash
+   npm run dev
+   ```
+
+## Scripts
+
+| Comando | Descripción |
+| :--- | :--- |
+| `npm run dev` | Levanta Next.js en modo desarrollo (`http://localhost:3000`). |
+| `npm run lint` | Ejecuta ESLint sobre el proyecto (debe pasar con 0 errores). |
+| `npm run build` | Compila TypeScript y genera el build de producción de Next.js 16. |
+| `npm run start` | Sirve el build de producción generado. |
+
+## Documentación Técnica (SDD)
+
+- **Índice de arquitectura, rutas y SDDs**: [docs/sdd/00-index.md](docs/sdd/00-index.md)
+- **Cliente HTTP y autenticación**: [docs/sdd/api-client-and-auth.md](docs/sdd/api-client-and-auth.md)
+- **Movimientos (CRUD periodo OPEN)**: [docs/sdd/movements.md](docs/sdd/movements.md)
+- **Harness y reglas de ingeniería**: [AGENTS.md](AGENTS.md)
