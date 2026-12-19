@@ -55,8 +55,10 @@ export function HistoricalPeriodsChart({ periods, loading }: HistoricalPeriodsCh
     );
   }
 
+  const recentPeriods = safePeriods.slice(0, 5);
+
   // Preparamos datos del gráfico (Clonamos para no afectar el orden de la tabla)
-  const chartData = [...safePeriods].slice(0, 5).reverse().map(period => ({
+  const chartData = [...recentPeriods].reverse().map(period => ({
     name: new Date(period.closedAt).toLocaleDateString('es-ES', { month: 'short', day: 'numeric' }),
     Trabajador: period.workerShare || 0,
     Dueño: period.ownerShare || 0,
@@ -74,7 +76,7 @@ export function HistoricalPeriodsChart({ periods, loading }: HistoricalPeriodsCh
           </div>
           <div>
             <h3 className="text-base sm:text-lg font-bold text-slate-900">Historial de Periodos</h3>
-            <p className="text-xs sm:text-sm text-slate-600">Últimos {safePeriods.length} periodos</p>
+            <p className="text-xs sm:text-sm text-slate-600">Últimos {recentPeriods.length} periodos cerrados</p>
           </div>
         </div>
 
@@ -127,21 +129,32 @@ export function HistoricalPeriodsChart({ periods, loading }: HistoricalPeriodsCh
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold text-slate-900 mb-4">Detalle de Periodos</h4>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <h4 className="text-sm font-semibold text-slate-900">
+                Últimos 5 periodos cerrados
+              </h4>
+              <Link
+                href="/periods"
+                className="min-h-[44px] inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-amber-700 hover:bg-amber-50 transition-colors shrink-0"
+              >
+                <span>Ver historial completo</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
             
             {/* Mobile Cards */}
             <div className="md:hidden space-y-3">
-              {safePeriods.map((p) => (
+              {recentPeriods.map((p) => (
                 <Link key={p.id} href={`/period-detail/${p.id}`} className="block bg-white rounded-xl p-4 border border-slate-200 shadow-xs hover:border-amber-300 transition-colors">
                   <div className="flex justify-between border-b border-slate-100 pb-2 mb-3">
-                    <span className="text-sm font-bold text-slate-900">{new Date(p.closedAt).toLocaleDateString()}</span>
+                    <span className="text-sm font-bold text-slate-900">{new Date(p.closedAt).toLocaleDateString('es-EC')}</span>
                     <span className="text-emerald-700 font-bold tabular-nums">${(p.totalIncome || 0).toFixed(2)}</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-center text-xs font-semibold">
                     <div className="bg-slate-100 text-slate-900 p-2 rounded tabular-nums">T: ${(p.workerShare || 0).toFixed(2)}</div>
                     <div className="bg-amber-50 text-amber-800 p-2 rounded tabular-nums">D: ${(p.ownerShare || 0).toFixed(2)}</div>
                   </div>
-                  <div className="mt-2.5 bg-emerald-50 p-2 rounded text-center text-emerald-800 font-bold tabular-nums">
+                  <div className="mt-2.5 bg-emerald-50 border border-emerald-200 p-2 rounded text-center text-emerald-800 font-bold tabular-nums">
                     Neto: ${(p.netPayment || 0).toFixed(2)}
                   </div>
                 </Link>
@@ -162,9 +175,9 @@ export function HistoricalPeriodsChart({ periods, loading }: HistoricalPeriodsCh
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {safePeriods.map((p) => (
+                  {recentPeriods.map((p) => (
                     <tr key={p.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="py-3 px-4 font-medium text-slate-900">{new Date(p.closedAt).toLocaleDateString()}</td>
+                      <td className="py-3 px-4 font-medium text-slate-900">{new Date(p.closedAt).toLocaleDateString('es-EC')}</td>
                       <td className="py-3 px-4 text-right text-emerald-700 font-semibold tabular-nums">${(p.totalIncome || 0).toFixed(2)}</td>
                       <td className="py-3 px-4 text-right text-slate-900 tabular-nums">${(p.workerShare || 0).toFixed(2)}</td>
                       <td className="py-3 px-4 text-right text-amber-700 tabular-nums">${(p.ownerShare || 0).toFixed(2)}</td>

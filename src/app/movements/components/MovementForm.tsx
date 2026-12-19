@@ -39,36 +39,41 @@ export function MovementForm({ onMovementCreated }: { onMovementCreated: () => v
   };
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-6">
-      <h3 className="text-lg sm:text-xl font-semibold text-slate-800 mb-6">Registrar Movimiento</h3>
+    <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-4 sm:p-6">
+      <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-4 sm:mb-5">
+        Registrar Movimiento
+      </h3>
 
-      <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+      <form onSubmit={handleSubmit} className="space-y-4">
         {/* Tipo de Movimiento */}
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">Tipo</label>
+          <label className="block text-sm font-medium text-slate-700 mb-1.5">Tipo</label>
           <select
             value={formData.type}
             onChange={(e) => setFormData({...formData, type: e.target.value as MovementType})}
-            className="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none"
+            className="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:ring-2 focus:ring-amber-500 outline-none"
           >
-            <option value="INCOME">💰 Corte/Servicio (Ingreso)</option>
-            <option value="ADVANCE">📤 Adelanto Personal</option>
-            <option value="LOCAL_EXPENSE">🏪 Gasto del Local</option>
-            <option value="POCKET_LOAN">💸 Dinero de Bolsillo</option>
+            <option value="INCOME">Corte/Servicio (Ingreso)</option>
+            <option value="ADVANCE">Adelanto Personal</option>
+            <option value="LOCAL_EXPENSE">Gasto del Local</option>
+            <option value="POCKET_LOAN">Dinero de Bolsillo</option>
           </select>
         </div>
 
         {/* Monto */}
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">Monto</label>
+          <label className="block text-sm font-medium text-slate-700 mb-1.5">Monto</label>
           <div className="relative">
-            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-medium">$</span>
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 font-medium">$</span>
             <input
               type="number"
+              inputMode="decimal"
               step="0.01"
+              min="0.01"
+              max="100000"
               value={formData.amount}
               onChange={(e) => setFormData({...formData, amount: e.target.value})}
-              className="w-full pl-8 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full min-h-[44px] pl-8 pr-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 outline-none focus:ring-2 focus:ring-amber-500"
               placeholder="0.00"
               required
             />
@@ -77,24 +82,24 @@ export function MovementForm({ onMovementCreated }: { onMovementCreated: () => v
 
         {/* Fecha */}
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">Fecha</label>
+          <label className="block text-sm font-medium text-slate-700 mb-1.5">Fecha</label>
           <input
             type="date"
             value={formData.effectiveDate}
             onChange={(e) => setFormData({...formData, effectiveDate: e.target.value})}
-            className="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 outline-none focus:ring-2 focus:ring-amber-500"
             required
           />
         </div>
 
         {/* Descripción */}
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">Descripción (opcional)</label>
+          <label className="block text-sm font-medium text-slate-700 mb-1.5">Descripción (opcional)</label>
           <input
             type="text"
             value={formData.description}
             onChange={(e) => setFormData({...formData, description: e.target.value})}
-            className="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-900 outline-none focus:ring-2 focus:ring-amber-500"
             placeholder="Ej: Corte cliente VIP"
           />
         </div>
@@ -102,7 +107,7 @@ export function MovementForm({ onMovementCreated }: { onMovementCreated: () => v
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-all disabled:opacity-50"
+          className="w-full min-h-[44px] py-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg transition-colors disabled:opacity-50"
         >
           {loading ? 'Guardando...' : 'Guardar Movimiento'}
         </button>
