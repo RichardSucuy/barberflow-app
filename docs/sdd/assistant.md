@@ -19,7 +19,7 @@ Provee una burbuja flotante ligera y *mobile-first* (320px+, objetivos táctiles
 - Valida `window.isSecureContext` y soporte del navegador; maneja errores claros de permiso denegado (`NotAllowedError`) o ausencia de micrófono (`NotFoundError`).
 - Negocia MIME en orden: `audio/webm;codecs=opus` → `audio/webm` → `audio/mp4`.
 - Graba en chunks de `500 ms`, con tope de `4_000_000` bytes (4 MB), aviso visual a partir de los **35 s** y detención automática a los **45 s**.
-- Al detener, libera los tracks del micrófono y envía el `Blob` en `FormData` (`file`) a `POST /assistant/transcribe` vía `api.postFormData`.
+- Al grabar, ofrece el combo táctil (`min-h-[44px]`) **Cancelar (✕)** (`cancelRecording()`, que detiene el micrófono y descarta los chunks sin consumir cuota ni llamar a `/assistant/transcribe`) y **Enviar** (`stopRecording()`, que detiene y envía el `Blob` en `FormData` a `POST /assistant/transcribe` vía `api.postFormData`).
 
 ## 3. Flujo Conversacional y Confirmación en 2 Pasos (`useAssistant.ts` + `ProposalCard.tsx`)
 - Estados: `idle | recording | transcribing | interpreting | confirming`.
@@ -34,7 +34,8 @@ Provee una burbuja flotante ligera y *mobile-first* (320px+, objetivos táctiles
   - Si `audioRemaining === 0`: deshabilita suavemente el botón de micrófono con el aviso `"Sin notas de voz por hoy — puedes seguir escribiendo."`.
   - Si `textRemaining === 0`: deshabilita el envío de texto con aviso claro de límite diario.
 - **Guía rápida local (0 llamadas a API, 0 cuota)**:
-  - Botón discreto `¿Cómo usarlo?` en el encabezado que abre/cierra una tarjeta 100% local con 3 ejemplos concretos y la nota `"Nada se guarda hasta que pulses Confirmar."`.
+  - Botón discreto `¿Cómo usarlo?` / `Ocultar` en el encabezado que abre/cierra una tarjeta 100% local con 3 ejemplos concretos y la nota `"Nada se guarda hasta que pulses Confirmar."`.
+- **Posicionamiento móvil**: launcher fijado en `bottom-20 right-4 md:bottom-6 md:right-6` para no superponerse con `MobileBottomNav`.
 - **Feedback ligero**: durante `transcribing`/`interpreting` muestra una burbuja CSS pura `"Analizando tu consulta..."` con auto-scroll suave.
 - **Confirmar (`POST /assistant/proposals/:id/confirm`)**: envía los movimientos editados, marca la propuesta como guardada y dispara `window.dispatchEvent(new CustomEvent('barberflow:movements-updated'))`.
 - **Cancelar (`POST /assistant/proposals/:id/cancel`)**: cancela la propuesta activa sin insertar movimientos.

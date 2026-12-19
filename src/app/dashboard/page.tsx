@@ -6,8 +6,6 @@ import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
 import { Period, Movement, ClosedPeriod, MovementStats } from '@/types';
 import { DashboardHeader } from './components/DashboardHeader';
-import { WelcomeSection } from './components/WelcomeSection';
-import { PeriodStatusCard } from './components/PeriodStatusCard';
 import { QuickActionsGrid } from './components/QuickActionsGrid';
 import { CurrentPeriodStats } from './components/CurrentPeriodStats';
 import { HistoricalPeriodsChart } from './components/HistoricalPeriodsChart';
@@ -16,8 +14,7 @@ import { MovementsSummary } from './components/MovementsSummary';
 export default function DashboardPage() {
   const { user, logout, loading: authLoading } = useAuth();
   const [period, setPeriod] = useState<Period | null>(null);
-  const [movements, setMovements] = useState<Movement[]>([]);
-  const [allMovements, setAllMovements] = useState<Movement[]>([]); // ✅ Historial completo
+  const [allMovements, setAllMovements] = useState<Movement[]>([]);
   const [closedPeriods, setClosedPeriods] = useState<ClosedPeriod[]>([]);
   const [stats, setStats] = useState<MovementStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -25,19 +22,19 @@ export default function DashboardPage() {
 
   const calculateStats = (movs: Movement[]): MovementStats => {
     const income = movs
-      .filter(m => m.type === 'INCOME')
+      .filter((m) => m.type === 'INCOME')
       .reduce((sum, m) => sum + m.amount, 0);
-    
+
     const advances = movs
-      .filter(m => m.type === 'ADVANCE')
+      .filter((m) => m.type === 'ADVANCE')
       .reduce((sum, m) => sum + m.amount, 0);
-    
+
     const expenses = movs
-      .filter(m => m.type === 'LOCAL_EXPENSE')
+      .filter((m) => m.type === 'LOCAL_EXPENSE')
       .reduce((sum, m) => sum + m.amount, 0);
-    
+
     const loans = movs
-      .filter(m => m.type === 'POCKET_LOAN')
+      .filter((m) => m.type === 'POCKET_LOAN')
       .reduce((sum, m) => sum + m.amount, 0);
 
     return {
@@ -58,28 +55,15 @@ export default function DashboardPage() {
 
     const fetchData = async () => {
       try {
-        // Fetch periodo actual
         const currentPeriod = await api.get('/periods/current');
         setPeriod(currentPeriod);
 
-        // Fetch movimientos del usuario
-        // const movementsData = await api.get('/movements');
-        // setMovements(movementsData);
-        // setStats(calculateStats(movementsData));
-
-
-        // ✅ CAMBIO: Fetch movimientos solo del periodo actual
         const movementsData = await api.get('/movements/current-period');
-        setMovements(movementsData);
         setStats(calculateStats(movementsData));
 
-
-        // ✅ Fetch TODOS los movimientos (para historial de últimos movimientos)
         const allMovementsData = await api.get('/movements');
         setAllMovements(allMovementsData);
-        
-        
-        // Fetch periodos cerrados
+
         const closedPeriodsData = await api.get('/periods/closed?limit=10');
         setClosedPeriods(closedPeriodsData);
       } catch (error) {
@@ -112,53 +96,99 @@ export default function DashboardPage() {
 
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200">
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900">
         <div className="flex flex-col items-center gap-3">
-          <svg className="animate-spin h-10 w-10 text-blue-600" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+          <svg className="animate-spin h-9 w-9 text-amber-600" viewBox="0 0 24 24">
+            <circle
+              className="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              strokeWidth="4"
+              fill="none"
+            />
+            <path
+              className="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            />
           </svg>
-          <p className="text-slate-600 font-medium">Cargando dashboard...</p>
+          <p className="text-sm text-slate-600 font-medium">Cargando dashboard...</p>
         </div>
       </div>
     );
   }
 
+  const firstName = user?.name?.trim().split(/\s+/)[0] || 'Usuario';
+  const periodDateLabel = period
+    ? new Date(period.createdAt).toLocaleDateString('es-EC', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
+    : null;
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-100 to-slate-200">
-      
-      <DashboardHeader 
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <DashboardHeader
         userName={user?.name}
         userEmail={user?.email}
         onLogout={handleLogout}
       />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        
-        <WelcomeSection userName={user?.name} />
-        
-        <PeriodStatusCard period={period} />
-        
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-20 md:py-8">
+        {/* Cabecera operativa compacta (saludo + estado del periodo + fecha) */}
+        <section className="mb-4 sm:mb-6 bg-white rounded-xl border border-slate-200 px-4 py-3 sm:px-5 sm:py-4 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
+              <h2 className="text-lg sm:text-2xl font-bold text-slate-900 truncate">
+                Hola, {firstName}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600">
+                {periodDateLabel
+                  ? `Periodo iniciado el ${periodDateLabel}`
+                  : 'Sin periodo activo'}
+              </p>
+            </div>
+
+            {period && (
+              <span
+                className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
+                  period.status === 'OPEN'
+                    ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                    : 'bg-slate-100 text-slate-700 border border-slate-200'
+                }`}
+              >
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    period.status === 'OPEN' ? 'bg-emerald-500' : 'bg-slate-400'
+                  }`}
+                />
+                {period.status === 'OPEN' ? 'Abierto' : 'Cerrado'}
+              </span>
+            )}
+          </div>
+        </section>
+
+        {/* Acciones rápidas visibles en el primer pantallazo móvil */}
         <QuickActionsGrid period={period} />
 
-        {/* ✅ Stats del periodo actual */}
+        {/* Estadísticas compactas del periodo OPEN */}
         <CurrentPeriodStats stats={stats} loading={false} />
-        
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
-          <div className="lg:col-span-2">
-            {/* ✅ Historial de periodos cerrados */}
-              <HistoricalPeriodsChart 
-                periods={closedPeriods || []} // 👈 El '|| []' asegura que siempre reciba un array
-                loading={loading} 
-              />
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
+          <div className="lg:col-span-2 min-w-0">
+            <HistoricalPeriodsChart
+              periods={closedPeriods || []}
+              loading={loading}
+            />
           </div>
-          
-          <div className="lg:col-span-1">
-            {/* ✅ Últimos movimientos de TODOS los periodos */}
+
+          <div className="lg:col-span-1 min-w-0">
             <MovementsSummary movements={allMovements} loading={false} />
           </div>
         </div>
-
       </main>
     </div>
   );

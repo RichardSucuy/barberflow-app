@@ -70,19 +70,20 @@ export function MovementsSummary({ movements, loading }: MovementsSummaryProps) 
             </svg>
           </div>
           <div>
-            <h3 className="text-base sm:text-lg font-semibold text-slate-800">Últimos Movimientos</h3>
-            <p className="text-xs sm:text-sm text-slate-500">Actividad reciente</p>
+            <h3 className="text-base sm:text-lg font-bold text-slate-900">Últimos Movimientos</h3>
+            <p className="text-xs sm:text-sm text-slate-600">Actividad reciente</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-xs font-semibold">
+          <span className="px-3 py-1 bg-slate-100 text-slate-700 rounded-full text-xs font-semibold">
             {movements.length} total
           </span>
           
           <button
+            type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center hover:bg-slate-100 rounded-lg transition-colors"
             aria-label={isExpanded ? 'Colapsar' : 'Expandir'}
           >
             <svg 

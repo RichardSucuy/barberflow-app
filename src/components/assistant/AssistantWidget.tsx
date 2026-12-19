@@ -76,7 +76,7 @@ export function AssistantWidget() {
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label="Abrir asistente de caja"
-          className="fixed bottom-4 right-4 z-40 min-h-[44px] min-w-[44px] px-4 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-lg flex items-center gap-2 text-sm font-semibold transition-colors"
+          className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-40 min-h-[44px] min-w-[44px] px-4 py-3 rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-amber-500/40 shadow-lg flex items-center gap-2 text-sm font-semibold transition-colors"
         >
           <svg
             className="w-5 h-5 shrink-0"
@@ -127,9 +127,9 @@ export function AssistantWidget() {
                     type="button"
                     onClick={() => setShowGuide((prev) => !prev)}
                     aria-expanded={showGuide}
-                    className="min-h-[44px] px-2.5 rounded-lg text-xs font-medium text-blue-700 hover:bg-blue-50 transition-colors"
+                    className="min-h-[44px] px-2.5 rounded-lg text-xs font-semibold text-amber-700 hover:bg-amber-50 transition-colors"
                   >
-                    ¿Cómo usarlo?
+                    {showGuide ? 'Ocultar' : '¿Cómo usarlo?'}
                   </button>
                   <button
                     type="button"
@@ -262,27 +262,39 @@ export function AssistantWidget() {
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Banner de grabación 35s-45s */}
+            {/* Banner de grabación 35s-45s con combo Cancelar / Enviar */}
             {voice.isRecording && (
               <div
-                className={`px-3.5 py-2 text-xs font-medium flex items-center justify-between gap-2 border-t ${
+                className={`px-3.5 py-2.5 text-xs font-medium border-t space-y-2 ${
                   voice.isNearLimit
-                    ? 'bg-amber-50 border-amber-200 text-amber-800'
-                    : 'bg-red-50 border-red-200 text-red-700'
+                    ? 'bg-amber-50 border-amber-200 text-amber-900'
+                    : 'bg-red-50 border-red-200 text-red-800'
                 }`}
               >
-                <span>
-                  {voice.isNearLimit
-                    ? `Quedan pocos segundos (${voice.elapsedSeconds}s / ${MAX_RECORDING_SECONDS}s)`
-                    : `Grabando audio... ${voice.elapsedSeconds}s / ${MAX_RECORDING_SECONDS}s`}
-                </span>
-                <button
-                  type="button"
-                  onClick={voice.stopRecording}
-                  className="font-semibold underline"
-                >
-                  Detener
-                </button>
+                <div className="flex items-center justify-between gap-2">
+                  <span>
+                    {voice.isNearLimit
+                      ? `Quedan pocos segundos (${voice.elapsedSeconds}s / ${MAX_RECORDING_SECONDS}s)`
+                      : `Grabando audio... ${voice.elapsedSeconds}s / ${MAX_RECORDING_SECONDS}s`}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={voice.cancelRecording}
+                    className="flex-1 min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-semibold inline-flex items-center justify-center gap-1.5"
+                  >
+                    <span aria-hidden="true">✕</span>
+                    <span>Cancelar</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={voice.stopRecording}
+                    className="flex-1 min-h-[44px] px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold inline-flex items-center justify-center gap-1.5"
+                  >
+                    <span>Enviar</span>
+                  </button>
+                </div>
               </div>
             )}
 

@@ -20,7 +20,7 @@
 | `/periods` | Privada | `src/app/periods/page.tsx` | Historial paginado de periodos cerrados |
 | `/period-detail/[periodId]` | Privada | `src/app/period-detail/[periodId]/page.tsx` | Detalle financiero y movimientos de un periodo específico |
 
-*(Layout global en `src/app/layout.tsx`: envuelve la app con `GoogleOAuthProvider` y `AuthProvider`; cada página privada redirige a `/auth/login` si `!user`.)*
+*(Layout global en `src/app/layout.tsx`: fuerza `color-scheme: light` vía `globals.css` con paleta clara carbón `#111827` + ámbar `#d97706`, envuelve la app con `GoogleOAuthProvider`, `AuthProvider`, `MobileBottomNav` [barra inferior fija `md:hidden` en vistas privadas] y `AssistantWidget`; cada página privada redirige a `/auth/login` si `!user`.)*
 
 ## 3. Documentos SDD Activos
 - [api-client-and-auth.md](api-client-and-auth.md): cliente HTTP (`src/lib/api.ts`), manejo de `ApiError`, `AuthContext`, JWT en `localStorage` y Google OAuth.
