@@ -129,7 +129,7 @@ export function AssistantWidget() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-[8.75rem] right-4 md:bottom-20 md:right-6 z-40 max-w-[calc(100vw-2rem)] sm:max-w-xs"
+          className="fixed bottom-[calc(8.75rem+env(safe-area-inset-bottom))] right-4 md:bottom-20 md:right-6 z-40 max-w-[calc(100vw-2rem)] sm:max-w-xs"
         >
           <div className="flex items-center gap-2 rounded-xl bg-slate-900 text-white border border-amber-500/60 shadow-lg pl-3 pr-1 py-1.5">
             <span
@@ -170,7 +170,7 @@ export function AssistantWidget() {
           type="button"
           onClick={handleOpenDrawer}
           aria-label="Abrir asistente de caja"
-          className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-40 min-h-[44px] min-w-[44px] px-4 py-3 rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-amber-500/40 shadow-lg flex items-center gap-2 text-sm font-semibold transition-colors"
+          className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 md:bottom-6 md:right-6 z-40 min-h-[44px] min-w-[44px] px-4 py-3 rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-amber-500/40 shadow-lg flex items-center gap-2 text-sm font-semibold transition-colors"
         >
           <svg
             className="w-5 h-5 shrink-0"
@@ -421,7 +421,7 @@ export function AssistantWidget() {
             {/* Composer */}
             <form
               onSubmit={handleSubmit}
-              className="p-3 border-t border-slate-200 bg-slate-50 flex items-center gap-2"
+              className="p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-3 border-t border-slate-200 bg-slate-50 flex items-center gap-2"
             >
               <button
                 type="button"
