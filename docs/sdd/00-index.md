@@ -27,6 +27,12 @@
 - [movements.md](movements.md): flujo operativo de `/movements` (`POST`, `PATCH`, `DELETE` con confirmación inline y `EditMovementModal`).
 - [assistant.md](assistant.md): interfaz del Agente Conversacional v1 (`AssistantWidget`, dictado por voz `useVoiceDictation`, tarjeta editable `ProposalCard`, confirmación en 2 pasos y evento `barberflow:movements-updated`).
 
-## 4. Convención de Ramas y Commits
+## 4. Configuración PWA Standalone (iOS y Android)
+- **Manifiesto nativo**: `src/app/manifest.ts` (`/manifest.webmanifest`) con `display: 'standalone'`, `orientation: 'portrait'`, `start_url: '/dashboard'`, `background_color` y `theme_color: '#f8fafc'`.
+- **Íconos opacos**: `public/icons/icon-192.png` (`192x192`), `public/icons/icon-512.png` (`512x512`, `any` y `maskable`) y `public/icons/apple-touch-icon.png` (`180x180`), generados como PNG RGB 100% opacos (`#111827` + emblema `#d97706` con ~22% de margen interno seguro).
+- **Metadatos y Safe Areas**: `appleWebApp` (`capable: true`, `statusBarStyle: 'default'`), `viewportFit: 'cover'` en `src/app/layout.tsx`, y protección con `env(safe-area-inset-top)` en `DashboardHeader` y `env(safe-area-inset-bottom)` en `MobileBottomNav` y `AssistantWidget` (launcher, globo y composer).
+- **Decisión arquitectónica (sin Service Worker offline)**: intencionalmente no se usa `next-pwa` ni Workbox/caché offline porque las operaciones financieras de caja (`CashMovement` / `Period`) requieren siempre estado real del servidor sin riesgo de desincronización o datos financieros obsoletos en caché.
+
+## 5. Convención de Ramas y Commits
 - **Ramas**: `feat/<alcance>`, `fix/<alcance>`, `chore/<alcance>` (ej. `chore/frontend-sdd-and-lint`, `feat/assistant-ui`).
 - **Commits**: Conventional Commits (`<type>(<scope>): <resumen>`), siempre revisados manualmente por el desarrollador (ver [AGENTS.md](../../AGENTS.md)).

@@ -78,7 +78,7 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Navegación principal móvil"
-      className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-[0_-2px_10px_rgba(15,23,42,0.06)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-[0_-2px_10px_rgba(15,23,42,0.06)] pb-[env(safe-area-inset-bottom)]"
     >
       <div className="grid grid-cols-4 max-w-lg mx-auto px-1 py-1">
         {NAV_ITEMS.map((item) => {

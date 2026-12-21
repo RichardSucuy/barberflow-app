@@ -29,7 +29,7 @@ export function DashboardHeader({
     : 'Usuario';
 
   return (
-    <header className="sticky top-0 z-20 bg-white border-b border-slate-200 shadow-xs">
+    <header className="sticky top-0 z-20 bg-white border-b border-slate-200 shadow-xs pt-[env(safe-area-inset-top)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-14 sm:h-16 gap-3">
           {/* Logo y navegación desktop */}
